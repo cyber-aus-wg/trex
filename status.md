@@ -1,11 +1,11 @@
 # Trex implementation status
 
-Initial planning state · 24 December 2026. No code, runtime or tests have been verified by this package.
+Updated 24 December 2026. 200-foundation is verified locally (see its handoff); no later feature has been verified.
 
 | Feature | Command | State | Owner | Next task | Prerequisite | Handoff in feature folder |
 | --- | --- | --- | --- | --- | --- | --- |
-| [200-foundation](specs/200-foundation/tasks.md) | `/speckit-implement 200-foundation` | In progress | Maryanne Lynch | T003 | None | `handoff-200.md` |
-| [201-toolchain](specs/201-toolchain/tasks.md) | `/speckit-implement 201-toolchain` | Waiting | Unassigned | T001 | 200 verified | `handoff-201.md` |
+| [200-foundation](specs/200-foundation/tasks.md) | `/speckit-implement 200-foundation` | Complete | Maryanne Lynch | None (verified 24 December 2026, uncommitted) | None | `handoff-200.md` |
+| [201-toolchain](specs/201-toolchain/tasks.md) | `/speckit-implement 201-toolchain` | Ready | Unassigned | T001 | 200 verified | `handoff-201.md` |
 | [202-assessment](specs/202-assessment/tasks.md) | `/speckit-implement 202-assessment` | Waiting | Unassigned | T001 | 201 accepted | `handoff-202.md` |
 | [203-reporting](specs/203-reporting/tasks.md) | `/speckit-implement 203-reporting` | Waiting | Unassigned | T001 | 201 accepted | `handoff-203.md` |
 | [204-portal](specs/204-portal/tasks.md) | `/speckit-implement 204-portal` | Waiting | Unassigned | T001 | 201 accepted | `handoff-204.md` |

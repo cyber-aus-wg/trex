@@ -1,42 +1,68 @@
 {
-  "Type": "HdfSystem",
-  "Id": "sys-001",
-  "Source": "Trex",
-  "Licence": "MIT",
-  "CreatedAt": "2026-12-24T00:00:00Z",
-  "ModifiedAt": "2026-12-24T00:00:00Z",
-  "Name": "Test System",
-  "Description": "A test system for validation",
-  "Components": [
+  "authorizationStatus": "notYetRequested",
+  "boundaryDescription": "The description of the authorization boundary would go here.",
+  "categorizationLevel": "moderate",
+  "components": [
     {
-      "Id": "comp-001",
-      "Name": "Web Server",
-      "Type": "server",
-      "Description": "A web server",
-      "Properties": {
-        "OS": "Linux",
-        "Version": "1.0"
-      },
-      "Relationships": []
+      "componentId": "74042245-3db1-4f4d-be9a-ceb62d81152c",
+      "description": "The system described by this SSP.",
+      "name": "This System",
+      "type": "application"
     },
     {
-      "Id": "comp-002",
-      "Name": "Database",
-      "Type": "database",
-      "Description": "A database server",
-      "Properties": {
-        "OS": "Linux",
-        "Version": "2.0"
-      },
-      "Relationships": []
+      "componentId": "e00acdcf-911b-437d-a42f-b0b558cc4f03",
+      "description": "Provides a means for hosts to publish logged events to a central server.",
+      "name": "Logging Server",
+      "type": "application"
+    },
+    {
+      "baselineRefs": [
+        "AU-1"
+      ],
+      "componentId": "795533ab-9427-4abe-820f-0b571bacfe6d",
+      "description": "Requires all components to send logs to the enterprise logging solution\n\n*  Requires all components synchronize their time with the appropriate enterprise time service, and at what frequency. \n*  Identifies the events that must be captured \n*  Identifies who is responsible/accountable for performing these functions \n",
+      "name": "Enterprise Logging, Monitoring, and Alerting Policy",
+      "type": "application"
+    },
+    {
+      "baselineRefs": [
+        "AU-1"
+      ],
+      "componentId": "941e2a87-46f4-4b3e-9e87-bbd187091ca1",
+      "description": "Ensures proper integration into the enterprise as new systems are brought into production.",
+      "name": "System Integration Process",
+      "type": "application"
+    },
+    {
+      "baselineRefs": [
+        "AU-1"
+      ],
+      "componentId": "fa39eb84-3014-46b4-b6bc-7da10527c262",
+      "description": "Describes how new components are introduced into the system - ensures monitoring teams know about every asset that should be producing logs, thus should be monitored.",
+      "name": "Inventory Management Process",
+      "type": "application"
+    },
+    {
+      "baselineRefs": [
+        "AU-1"
+      ],
+      "componentId": "4938767c-dd8b-4ea4-b74a-fafffd48ac99",
+      "description": "Describes how to configure a component to ensure its logs are transmitted to Splunk in the appropriate format. Also describes how to configure time synchronization.",
+      "name": "Configuration Management Guidance",
+      "type": "application"
     }
   ],
-  "Relationships": [
-    {
-      "SourceId": "comp-001",
-      "TargetId": "comp-002",
-      "Type": "depends_on",
-      "Description": "Web server depends on database"
-    }
-  ]
+  "description": "This is an example of a system that provides enterprise logging and log auditing capabilities.\n\nAuthorization Boundary: The description of the authorization boundary would go here.",
+  "generator": {
+    "name": "oscal-ssp-to-hdf",
+    "version": "1.0.0"
+  },
+  "identifier": "d7456980-9277-4dcb-83cf-f8ff0442623b",
+  "identifierScheme": "https://ietf.org/rfc/rfc4122",
+  "integrity": {
+    "algorithm": "sha256",
+    "checksum": "36d10a9d3f0f916235caafd8fd27412a79edcb12781ad0b5a7a3d3a6165b983f"
+  },
+  "name": "Enterprise Logging and Auditing System",
+  "version": "1.2"
 }

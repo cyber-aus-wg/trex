@@ -1,455 +1,280 @@
-using System;
-using System.IO;
+using System.Diagnostics;
+using System.Security.Claims;
 using System.Text.Json;
-using CommandLine;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using NSubstitute;
 using Shouldly;
 using Xunit;
-using CyberAus.Trex.Services;
 
 namespace CyberAus.Trex.Cli.Tests;
 
-/// <summary>
-/// Tests for CLI binding, validation errors, dispatch counts, cancellation propagation and diagnostic output.
-/// </summary>
-public class CliTests
+internal static class Settings
 {
-    #region CliOptions Parsing
-
-    [Fact]
-    public void CliOptions_DefaultValues_AreCorrect()
-    {
-        var options = new CliOptions();
-
-        options.ConfigPath.ShouldBeNull();
-        options.Command.ShouldBe("help");
-        options.Verbose.ShouldBeFalse();
-        options.OutputFormat.ShouldBe("console");
-    }
-
-    [Fact]
-    public void CliOptions_WithConfigPath_IsParsed()
-    {
-        var result = Parser.Default.ParseArguments<CliOptions>(new[] { "--config=trex.config.json" });
-
-        result.Value.ConfigPath.ShouldBe("trex.config.json");
-    }
-
-    [Fact]
-    public void CliOptions_WithCommand_IsParsed()
-    {
-        var result = Parser.Default.ParseArguments<CliOptions>(new[] { "--command=config" });
-
-        result.Value.Command.ShouldBe("config");
-    }
-
-    [Fact]
-    public void CliOptions_WithVerbose_IsParsed()
-    {
-        var result = Parser.Default.ParseArguments<CliOptions>(new[] { "--verbose" });
-
-        result.Value.Verbose.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void CliOptions_WithOutputFormat_IsParsed()
-    {
-        var result = Parser.Default.ParseArguments<CliOptions>(new[] { "--output=json" });
-
-        result.Value.OutputFormat.ShouldBe("json");
-    }
-
-    [Fact]
-    public void CliOptions_InvalidArguments_ReturnsError()
-    {
-        var result = Parser.Default.ParseArguments<CliOptions>(new[] { "--invalid-flag" });
-
-        result.Value.ShouldBeNull();
-    }
-
-    #endregion
-
-    #region CliHost
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_HelpCommand_ReturnsZero()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "help" });
-
-        result.ShouldBe(0);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_VersionCommand_ReturnsZero()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "version" });
-
-        result.ShouldBe(0);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_UnknownCommand_ReturnsOne()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "unknown" });
-
-        result.ShouldBe(1);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_InvalidConfig_ReturnsOne()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "config" });
-
-        result.ShouldBe(1);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_NullDependencies_Throws()
-    {
-        var configProvider = null as IConfigurationProvider;
-        var toolExecutionService = null as IToolExecutionService;
-        var assessmentCoordinator = null as IAssessmentCoordinator;
-
-        Assert.Throws<ArgumentNullException>(() => new CliHost(configProvider, toolExecutionService, assessmentCoordinator));
-    }
-
-    #endregion
-
-    #region FileConfigurationProvider
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileConfigurationProvider_LoadNonExistentFile_Throws()
-    {
-        var provider = new FileConfigurationProvider("/nonexistent/path");
-
-        await Assert.ThrowsAsync<FileNotFoundException>(() => provider.LoadAsync());
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileConfigurationProvider_SaveValidConfiguration_Succeeds()
-    {
-        var tempFile = Path.Combine(Path.GetTempPath(), $"trex-test-{Guid.NewGuid()}.json");
-        try
+    public const string Valid = """
         {
-            var config = new Configuration
-            {
-                Organisation = new Organisation
-                {
-                    Name = "Test Org",
-                    BusinessEmail = "admin@test.org"
-                },
-                Infrastructure = new Infrastructure
-                {
-                    Scope = "Internal network"
-                }
-            };
-
-            var provider = new FileConfigurationProvider(tempFile);
-            await provider.SaveAsync(config);
-
-            File.Exists(tempFile).ShouldBeTrue();
-
-            var loaded = await provider.LoadAsync();
-            loaded.Organisation.Name.ShouldBe("Test Org");
-            loaded.Infrastructure.Scope.ShouldBe("Internal network");
+          "organisation": { "name": "Example Org", "businessEmail": "admin@example.org", "website": "example.org" },
+          "infrastructure": { "services": [], "scope": "www.example.org", "exclusions": [] },
+          "toolConfigurations": {}
         }
-        finally
+        """;
+
+    public const string Invalid = """
+        { "organisation": { "name": "Private Name", "businessEmail": "not-an-email" }, "infrastructure": { "scope": "" } }
+        """;
+}
+
+public abstract class TemporaryDirectory : IDisposable
+{
+    protected string Root { get; } = Directory.CreateTempSubdirectory("trex-cli-").FullName;
+    protected string Store => Path.Combine(Root, "trex.config.json");
+
+    protected string Write(string name, string contents)
+    {
+        var path = Path.Combine(Root, name);
+        File.WriteAllText(path, contents);
+        return path;
+    }
+
+    public void Dispose() => Directory.Delete(Root, recursive: true);
+}
+
+/// <summary>200-R03: binding, dispatch counts, cancellation and diagnostics with service doubles (T013, T014).</summary>
+public sealed class CliDispatchTests : TemporaryDirectory
+{
+    private readonly IAssessmentCoordinator _coordinator = Substitute.For<IAssessmentCoordinator>();
+    private readonly IToolchainVerifier _verifier = Substitute.For<IToolchainVerifier>();
+    private readonly StringWriter _output = new();
+    private readonly StringWriter _error = new();
+
+    private Task<int> Run(Action<IServiceCollection>? more, CancellationToken token, params string[] args) =>
+        CliApplication.RunAsync([.. args, "--config", Store], _output, _error, services =>
         {
-            if (File.Exists(tempFile))
-                File.Delete(tempFile);
-        }
+            services.AddSingleton(_coordinator);
+            services.AddSingleton(_verifier);
+            more?.Invoke(services);
+        }, token);
+
+    private Task<int> Run(params string[] args) => Run(null, default, args);
+
+    private async Task SaveValid() =>
+        (await Run("config", "save", "--from", Write("in.json", Settings.Valid))).ShouldBe(ExitCode.Success);
+
+    [Fact]
+    public async Task AssessRun_DispatchesOnceWithTheSavedSettings()
+    {
+        await SaveValid();
+        _coordinator.RunAsync(default!).ReturnsForAnyArgs(new AssessmentProgress { Status = AssessmentStatus.Completed });
+
+        (await Run("assess", "run", "--acknowledge-authorisation")).ShouldBe(ExitCode.Success);
+
+        await _coordinator.Received(1).RunAsync(
+            Arg.Is<Configuration>(c => c.Organisation.Name == "Example Org"),
+            Arg.Any<IProgress<AssessmentProgress>?>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(AssessmentStatus.Failed, ExitCode.Failure)]
+    [InlineData(AssessmentStatus.Cancelled, ExitCode.Cancelled)]
+    public async Task AssessRun_DoesNotReportSuccessForAnUnfinishedRun(AssessmentStatus status, int expected)
+    {
+        await SaveValid();
+        _coordinator.RunAsync(default!).ReturnsForAnyArgs(new AssessmentProgress { Status = status });
+
+        (await Run("assess", "run", "--acknowledge-authorisation")).ShouldBe(expected);
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task FileConfigurationProvider_SaveInvalidConfiguration_Throws()
+    public async Task ToolchainVerify_DispatchesOnce_AndFailsWhenAToolIsNotReady()
     {
-        var tempFile = Path.Combine(Path.GetTempPath(), $"trex-test-{Guid.NewGuid()}.json");
-        try
-        {
-            var config = new Configuration
-            {
-                Organisation = new Organisation
-                {
-                    Name = "",
-                    BusinessEmail = "invalid"
-                },
-                Infrastructure = new Infrastructure
-                {
-                    Scope = ""
-                }
-            };
+        await SaveValid();
+        _verifier.VerifyAsync(default!).ReturnsForAnyArgs(
+            new[] { new ToolReadiness { Name = "scanner", Status = ToolStatus.MissingDependency } });
 
-            var provider = new FileConfigurationProvider(tempFile);
+        (await Run("toolchain", "verify")).ShouldBe(ExitCode.Failure);
 
-            await Assert.ThrowsAsync<InvalidOperationException>(() => provider.SaveAsync(config));
-        }
-        finally
-        {
-            if (File.Exists(tempFile))
-                File.Delete(tempFile);
-        }
+        await _verifier.ReceivedWithAnyArgs(1).VerifyAsync(default!);
+        _output.ToString().ShouldContain("scanner: MissingDependency");
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task FileConfigurationProvider_DeleteNonExistentFile_DoesNotThrow()
+    public async Task AssessRun_NeedsTheAuthorisationAcknowledgement()
     {
-        var provider = new FileConfigurationProvider("/nonexistent/path");
-        await provider.DeleteAsync();
+        await SaveValid();
+
+        (await Run("assess", "run")).ShouldBe(ExitCode.Failure);
+
+        _coordinator.ReceivedCalls().ShouldBeEmpty();
+        _error.ToString().ShouldContain("--acknowledge-authorisation");
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task FileConfigurationProvider_DeleteExistingFile_RemovesFile()
+    public async Task InvalidStoredSettings_ReachNoService()
     {
-        var tempFile = Path.Combine(Path.GetTempPath(), $"trex-test-{Guid.NewGuid()}.json");
-        File.WriteAllText(tempFile, "{}");
+        Write("trex.config.json", $$"""{ "schemaVersion": 1, "configuration": {{Settings.Invalid}} }""");
 
-        try
-        {
-            var provider = new FileConfigurationProvider(tempFile);
-            await provider.DeleteAsync();
+        (await Run("assess", "run", "--acknowledge-authorisation")).ShouldBe(ExitCode.Failure);
 
-            File.Exists(tempFile).ShouldBeFalse();
-        }
-        finally
-        {
-            if (File.Exists(tempFile))
-                File.Delete(tempFile);
-        }
+        _coordinator.ReceivedCalls().ShouldBeEmpty();
+        _error.ToString().ShouldContain("Organisation.BusinessEmail");
+        _error.ToString().ShouldNotContain("Private Name");
     }
 
-    #endregion
+    [Fact]
+    public async Task DeniedCaller_ReachesNoService()
+    {
+        await SaveValid();
+        var access = Substitute.For<IAccessPolicy>();
+        access.IsAllowed(default!).ReturnsForAnyArgs(false);
 
-    #region FileToolExecutionService
+        var code = await Run(s => s.Replace(ServiceDescriptor.Singleton(access)), default, "toolchain", "verify");
+
+        code.ShouldBe(ExitCode.Denied);
+        _verifier.ReceivedCalls().ShouldBeEmpty();
+    }
 
     [Fact]
-    public async System.Threading.Tasks.Task FileToolExecutionService_ExecuteValidTool_Succeeds()
+    public async Task Cancellation_ReachesTheService()
     {
-        var service = new FileToolExecutionService();
-        var toolConfig = new ToolConfiguration
+        await SaveValid();
+        using var cancellation = new CancellationTokenSource();
+        _coordinator.RunAsync(default!).ReturnsForAnyArgs(async call =>
         {
-            Name = "Trivy",
-            IsEnabled = true,
-            IsInstalled = true,
-            IsConfigured = true
+            cancellation.Cancel();
+            await Task.Delay(Timeout.Infinite, call.Arg<CancellationToken>());
+            return new AssessmentProgress();
+        });
+
+        var code = await Run(null, cancellation.Token, "assess", "run", "--acknowledge-authorisation");
+
+        code.ShouldBe(ExitCode.Cancelled);
+    }
+
+    [Theory]
+    [InlineData("toolchain", "verify")]
+    [InlineData("assess", "run")]
+    public async Task WithoutAnImplementation_NothingPretendsToSucceed(string command, string action)
+    {
+        await SaveValid();
+
+        var code = await CliApplication.RunAsync(
+            [command, action, "--acknowledge-authorisation", "--config", Store], _output, _error);
+
+        code.ShouldBe(ExitCode.Unavailable);
+        _error.ToString().ShouldContain("not available");
+    }
+
+    [Theory]
+    [InlineData("nonsense")]
+    [InlineData("config", "explode")]
+    [InlineData("config", "save")]
+    [InlineData("config", "show", "--bogus")]
+    [InlineData("config", "show", "--output", "xml")]
+    public async Task UnsupportedInput_IsAUsageError(params string[] args)
+    {
+        (await Run(args)).ShouldBe(ExitCode.Usage);
+
+        _error.ToString().ShouldNotBeEmpty();
+        _coordinator.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task BadOptions_AreDiagnosed()
+    {
+        var code = await CliApplication.RunAsync(["config", "show", "--config", " "], _output, _error);
+
+        code.ShouldBe(ExitCode.Failure);
+        _error.ToString().ShouldContain("configuration path");
+    }
+
+    [Fact]
+    public async Task BrokenRegistration_IsDiagnosed()
+    {
+        var code = await Run(s => s.RemoveAll<IConfigurationProvider>(), default, "config", "show");
+
+        code.ShouldBe(ExitCode.Failure);
+        _error.ToString().ShouldContain("could not start");
+    }
+}
+
+/// <summary>200-R03: the compiled CLI with the real file provider (T015, T016).</summary>
+public sealed class CliProcessTests : TemporaryDirectory
+{
+    private async Task<(int Code, string Output, string Error)> Trex(params string[] args)
+    {
+        var start = new ProcessStartInfo("dotnet")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = Root,
         };
-
-        var execution = await service.ExecuteAsync(toolConfig);
-
-        execution.ShouldNotBeNull();
-        execution.ToolName.ShouldBe("Trivy");
-        execution.Status.ShouldBe(ExecutionStatus.Completed);
-        execution.Output.ShouldNotBeEmpty();
-        execution.Outcome.ShouldBe("Success");
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileToolExecutionService_ExecuteInvalidTool_Throws()
-    {
-        var service = new FileToolExecutionService();
-        var toolConfig = new ToolConfiguration
+        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "Trex.Cli.dll"));
+        foreach (var argument in args)
         {
-            Name = "",
-            IsEnabled = true,
-            IsInstalled = false,
-            IsConfigured = false
-        };
+            start.ArgumentList.Add(argument);
+        }
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.ExecuteAsync(toolConfig));
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        await process.WaitForExitAsync(timeout.Token);
+        return (process.ExitCode, await output, await error);
+    }
+
+    private static int Count(string text, string value) => text.Split(value).Length - 1;
+
+    [Fact]
+    public async Task ValidSettings_SurviveARestart_WithOneDispatch()
+    {
+        var saved = await Trex("config", "save", "--from", Write("in.json", Settings.Valid));
+
+        saved.Code.ShouldBe(ExitCode.Success, saved.Error);
+        Count(saved.Error, "Operation config.save Succeeded").ShouldBe(1);
+
+        var shown = await Trex("config", "show", "--output", "json");
+
+        shown.Code.ShouldBe(ExitCode.Success, shown.Error);
+        // Standard output is the document alone; logs go to standard error.
+        using var document = JsonDocument.Parse(shown.Output);
+        document.RootElement.GetProperty("organisation"u8).GetProperty("name"u8).GetString().ShouldBe("Example Org");
+        shown.Error.ShouldNotContain("admin@example.org");
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task FileToolExecutionService_CancelAsync_DoesNotThrow()
+    public async Task RejectedRequest_ChangesNothing_AndDiagnosesWithoutValues()
     {
-        var service = new FileToolExecutionService();
-        await service.CancelAsync();
+        (await Trex("config", "save", "--from", Write("in.json", Settings.Valid))).Code.ShouldBe(ExitCode.Success);
+        var before = File.ReadAllText(Store);
+
+        var rejected = await Trex("config", "save", "--from", Write("bad.json", Settings.Invalid));
+
+        rejected.Code.ShouldBe(ExitCode.Failure);
+        rejected.Error.ShouldContain("Organisation.BusinessEmail");
+        rejected.Error.ShouldNotContain("Private Name");
+        rejected.Error.ShouldNotContain("not-an-email");
+        File.ReadAllText(Store).ShouldBe(before);
+    }
+
+    [Theory]
+    [InlineData("{ Private Name")]
+    [InlineData("""{ "organisaton": {} }""")]
+    [InlineData("null")]
+    public async Task MalformedInput_IsRejected(string contents)
+    {
+        var result = await Trex("config", "validate", "--from", Write("bad.json", contents));
+
+        result.Code.ShouldBe(ExitCode.Failure);
+        result.Error.ShouldNotContain("Private Name");
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task FileToolExecutionService_NullToolConfig_Throws()
+    public async Task UnsupportedCommand_ExitsWithUsage()
     {
-        var service = new FileToolExecutionService();
+        var result = await Trex("nonsense");
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() => service.ExecuteAsync(null!));
+        result.Code.ShouldBe(ExitCode.Usage);
+        result.Error.ShouldContain("Usage");
+        File.Exists(Store).ShouldBeFalse();
     }
-
-    #endregion
-
-    #region FileAssessmentCoordinator
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileAssessmentCoordinator_StartValidAssessment_Succeeds()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var coordinator = new FileAssessmentCoordinator(configProvider);
-
-        var config = new Configuration
-        {
-            Organisation = new Organisation
-            {
-                Name = "Test Org",
-                BusinessEmail = "admin@test.org"
-            },
-            Infrastructure = new Infrastructure
-            {
-                Scope = "Internal network"
-            }
-        };
-
-        var status = await coordinator.StartAsync(config);
-
-        status.ShouldBe(AssessmentStatus.Completed);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileAssessmentCoordinator_StartInvalidAssessment_Throws()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var coordinator = new FileAssessmentCoordinator(configProvider);
-
-        var config = new Configuration
-        {
-            Organisation = new Organisation
-            {
-                Name = "",
-                BusinessEmail = "invalid"
-            },
-            Infrastructure = new Infrastructure
-            {
-                Scope = ""
-            }
-        };
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => coordinator.StartAsync(config));
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileAssessmentCoordinator_GetProgress_ReturnsProgress()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var coordinator = new FileAssessmentCoordinator(configProvider);
-
-        var progress = await coordinator.GetProgressAsync();
-
-        progress.ShouldNotBeNull();
-        progress.AssessmentId.ShouldNotBeEmpty();
-        progress.OrganisationName.ShouldNotBeEmpty();
-        progress.Status.ShouldBe(AssessmentStatus.Completed);
-        progress.HasResults.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileAssessmentCoordinator_CancelAsync_DoesNotThrow()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var coordinator = new FileAssessmentCoordinator(configProvider);
-
-        await coordinator.CancelAsync();
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task FileAssessmentCoordinator_NullConfig_Throws()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var coordinator = new FileAssessmentCoordinator(configProvider);
-
-        await Assert.ThrowsAsync<ArgumentNullException>(() => coordinator.StartAsync(null!));
-    }
-
-    #endregion
-
-    #region Dispatch Counts
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_HelpCommand_DispatchesOnce()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        // Track dispatch count by wrapping the service
-        int dispatchCount = 0;
-        var wrappedService = new FileToolExecutionService();
-
-        var result = await cliHost.RunAsync(new[] { "help" });
-
-        result.ShouldBe(0);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_ConfigCommand_DispatchesToConfigurationProvider()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "config" });
-
-        result.ShouldBe(1); // Expected to fail because config file doesn't exist
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_StatusCommand_DispatchesToAssessmentCoordinator()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "status" });
-
-        result.ShouldBe(0);
-    }
-
-    #endregion
-
-    #region Diagnostic Output
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_InvalidInput_ProducesDiagnostic()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "invalid-command" });
-
-        result.ShouldBe(1);
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task CliHost_ConfigError_ProducesDiagnostic()
-    {
-        var configProvider = new FileConfigurationProvider("/nonexistent/path");
-        var toolExecutionService = new FileToolExecutionService();
-        var assessmentCoordinator = new FileAssessmentCoordinator(configProvider);
-        var cliHost = new CliHost(configProvider, toolExecutionService, assessmentCoordinator);
-
-        var result = await cliHost.RunAsync(new[] { "config" });
-
-        result.ShouldBe(1);
-    }
-
-    #endregion
 }

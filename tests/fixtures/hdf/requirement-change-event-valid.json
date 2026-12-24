@@ -1,52 +1,52 @@
 {
-  "Type": "HdfRequirementChangeEvent",
-  "Id": "change-001",
-  "Source": "Trex",
-  "Licence": "MIT",
-  "CreatedAt": "2026-12-24T00:00:00Z",
-  "ModifiedAt": "2026-12-24T00:00:00Z",
-  "Name": "Test Change Event",
-  "Description": "Test change event",
-  "Changes": [
+  "eventId": "0190f6f2-1c4e-7c3a-9f2a-3b1d5e7a9c01",
+  "source": "inspec://web01/rhel9-stig",
+  "sequence": 412,
+  "systemRef": "apptier.hdf-system.json",
+  "componentId": "6e0f2a3b-9c01-4d5e-8f7a-1b2c3d4e5f60",
+  "timestamp": "2026-07-22T14:03:11Z",
+  "schemaRef": "https://mitre.github.io/hdf-libs/schemas/hdf-requirement-change-event/v3.5.0",
+  "priorChecksum": {
+    "algorithm": "sha256",
+    "value": "704f62b2d0803438ad6b7b9bab45e2c4f350b7344135a2a7f8ef986d98669021"
+  },
+  "requirementId": "RHEL-09-255065",
+  "state": "fixed",
+  "changeReasons": [
+    "resultChanged"
+  ],
+  "before": {
+    "effectiveStatus": "failed",
+    "effectiveImpact": 0.5
+  },
+  "after": [
     {
-      "Id": "ch-001",
-      "RequirementId": "req-001",
-      "RequirementName": "Requirement 1",
-      "ChangeType": "New",
-      "Description": "New requirement",
-      "Date": "2026-12-24T00:00:00Z"
-    },
-    {
-      "Id": "ch-002",
-      "RequirementId": "req-002",
-      "RequirementName": "Requirement 2",
-      "ChangeType": "Updated",
-      "Description": "Updated requirement",
-      "Date": "2026-12-24T00:00:00Z"
-    },
-    {
-      "Id": "ch-003",
-      "RequirementId": "req-003",
-      "RequirementName": "Requirement 3",
-      "ChangeType": "Fixed",
-      "Description": "Fixed requirement",
-      "Date": "2026-12-24T00:00:00Z"
-    },
-    {
-      "Id": "ch-004",
-      "RequirementId": "req-004",
-      "RequirementName": "Requirement 4",
-      "ChangeType": "Regressed",
-      "Description": "Regressed requirement",
-      "Date": "2026-12-24T00:00:00Z"
-    },
-    {
-      "Id": "ch-005",
-      "RequirementId": "req-005",
-      "RequirementName": "Requirement 5",
-      "ChangeType": "Absent",
-      "Description": "Absent requirement",
-      "Date": "2026-12-24T00:00:00Z"
+      "id": "RHEL-09-255065",
+      "title": "RHEL 9 SSH server must use FIPS-validated ciphers",
+      "impact": 0.5,
+      "tags": {
+        "severity": "medium",
+        "nist": [
+          "AC-17 (2)"
+        ]
+      },
+      "descriptions": [
+        {
+          "label": "default",
+          "data": "Verify the sshd Ciphers configuration lists only FIPS-validated algorithms."
+        }
+      ],
+      "results": [
+        {
+          "status": "passed",
+          "codeDesc": "sshd config Ciphers is expected to match FIPS-validated cipher list",
+          "startTime": "2026-07-22T14:03:11Z"
+        }
+      ],
+      "effectiveChecksum": {
+        "algorithm": "sha256",
+        "value": "73908440a3b44d76de559753babfea36987a618b80ee9d26adcf29cb5c7a5217"
+      }
     }
   ]
 }

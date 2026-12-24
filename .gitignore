@@ -40,19 +40,12 @@ test-results/
 TestResults/
 coverage/
 
-# Docker
-Dockerfile*
-docker-compose*.yml
-.dockerignore
 
 # Terraform
 .terraform/
 *.tfstate*
 *.tfvars
-.terraform.lock.hcl
 
-# Helm
-*.helmignore
 
 # Common guidance
 common-guidance*.md
@@ -66,3 +59,11 @@ raw-evidence/
 # Build artifacts
 *.tmp
 *.swp
+
+# Code generator dependencies
+node_modules/
+
+# Local Trex state and private prompts
+trex.config.json
+*.private.md
+private/

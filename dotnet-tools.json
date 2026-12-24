@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "corvus.json.jsonschema.typegeneratortool": {
+      "version": "5.8.15",
+      "commands": [
+        "generatejsonschematypes"
+      ],
+      "rollForward": false
+    }
+  }
+}

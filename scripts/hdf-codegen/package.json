@@ -1,0 +1,1 @@
+{ "name": "trex-hdf-codegen", "private": true, "license": "MIT", "dependencies": { "quicktype-core": "23.2.6" } }

@@ -1,187 +1,116 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
 namespace CyberAus.Trex;
 
-/// <summary>
-/// Represents the organisation configuration.
-/// </summary>
-public class Organisation
+/// <summary>The organisation being assessed (FR02, FR03).</summary>
+public sealed class Organisation
 {
-    /// <summary>
-    /// The organisation name.
-    /// </summary>
+    [Required(ErrorMessage = "Organisation name is required.")]
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>
-    /// The business email address.
-    /// </summary>
+    [Required(ErrorMessage = "Business email is required.")]
+    [RegularExpression(@"^[A-Za-z0-9._%+'-]+@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$",
+        ErrorMessage = "Business email is not a valid address.")]
     public string BusinessEmail { get; set; } = string.Empty;
 
-    /// <summary>
-    /// The website URL.
-    /// </summary>
+    /// <summary>The operator's final choice, with or without a scheme. Null means no website.</summary>
     public string? Website { get; set; }
 
-    /// <summary>
-    /// Whether the organisation has a website.
-    /// </summary>
-    public bool HasWebsite => !string.IsNullOrEmpty(Website);
+    [JsonIgnore]
+    public bool HasWebsite => !string.IsNullOrWhiteSpace(Website);
 
-    /// <summary>
-    /// The email domain derived from the business email.
-    /// </summary>
-    public string EmailDomain => BusinessEmail.Contains('@') ? BusinessEmail.Split('@')[1] : string.Empty;
-
-    /// <summary>
-    /// The website domain derived from the website.
-    /// </summary>
-    public string? WebsiteDomain => Website?.Contains("://") == true ? Website.Split("://")[1].Split('/')[0] : null;
-
-    /// <summary>
-    /// Validates the organisation configuration.
-    /// </summary>
-    public bool IsValid
+    [JsonIgnore]
+    public string EmailDomain
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(Name))
-                return false;
-
-            if (!IsValidEmail(BusinessEmail))
-                return false;
-
-            return true;
+            var at = BusinessEmail?.LastIndexOf('@') ?? -1;
+            return at < 0 ? string.Empty : BusinessEmail!.Substring(at + 1).ToLowerInvariant();
         }
     }
 
-    /// <summary>
-    /// Validates the email address format.
-    /// </summary>
-    private static bool IsValidEmail(string email)
+    /// <summary>A suggestion only. It is never saved unless the operator accepts it into <see cref="Website"/>.</summary>
+    [JsonIgnore]
+    public string? SuggestedWebsite => EmailDomain.Length == 0 ? null : $"https://{EmailDomain}";
+
+    /// <summary>The host of <see cref="Website"/>, or null when it is absent or not a web address.</summary>
+    [JsonIgnore]
+    public string? WebsiteDomain
     {
-        if (string.IsNullOrWhiteSpace(email))
-            return false;
+        get
+        {
+            if (!HasWebsite)
+            {
+                return null;
+            }
 
-        var emailRegex = new System.Text.RegularExpressions.Regex(
-            @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
+            var text = Website!.Trim();
+            if (text.IndexOf("://", StringComparison.Ordinal) < 0)
+            {
+                text = "https://" + text;
+            }
 
-        return emailRegex.IsMatch(email);
+            return Uri.TryCreate(text, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                && uri.UserInfo.Length == 0
+                && uri.Host.IndexOf('.') > 0
+                    ? uri.Host
+                    : null;
+        }
     }
 }
 
-/// <summary>
-/// Represents the infrastructure configuration.
-/// </summary>
-public class Infrastructure
+/// <summary>A service the operator chose to include or defer.</summary>
+public sealed class ServiceConfiguration
 {
-    /// <summary>
-    /// The services.
-    /// </summary>
+    [Required(ErrorMessage = "Service id is required.")]
+    public string Id { get; set; } = Guid.NewGuid().ToString();
+
+    [Required(ErrorMessage = "Service name is required.")]
+    public string Name { get; set; } = string.Empty;
+
+    public string Description { get; set; } = string.Empty;
+
+    public bool IsEnabled { get; set; } = true;
+}
+
+/// <summary>The reviewed services, scope and exclusions.</summary>
+public sealed class Infrastructure
+{
     public List<ServiceConfiguration> Services { get; set; } = new();
 
-    /// <summary>
-    /// The scope.
-    /// </summary>
+    [Required(ErrorMessage = "Scope is required.")]
     public string Scope { get; set; } = string.Empty;
 
-    /// <summary>
-    /// The exclusions.
-    /// </summary>
     public List<string> Exclusions { get; set; } = new();
 }
 
-/// <summary>
-/// Represents a service configuration.
-/// </summary>
-public class ServiceConfiguration
+/// <summary>The saved settings needed to repeat an assessment (FR07). Holds no runtime state.</summary>
+public sealed class Configuration
 {
-    /// <summary>
-    /// The service name.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The service description.
-    /// </summary>
-    public string Description { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The service icon.
-    /// </summary>
-    public string Icon { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Whether the service is enabled.
-    /// </summary>
-    public bool IsEnabled { get; set; } = true;
-
-    /// <summary>
-    /// Whether the service is connected.
-    /// </summary>
-    public bool IsConnected { get; set; } = false;
-
-    /// <summary>
-    /// The service status.
-    /// </summary>
-    public ServiceStatus Status { get; set; } = ServiceStatus.Unknown;
-
-    /// <summary>
-    /// The status message.
-    /// </summary>
-    public string? StatusMessage { get; set; }
-
-    /// <summary>
-    /// The action text.
-    /// </summary>
-    public string ActionText { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The service ID.
-    /// </summary>
-    public string Id { get; set; } = Guid.NewGuid().ToString();
-}
-
-/// <summary>
-/// Represents the full configuration for an assessment.
-/// </summary>
-public class Configuration
-{
-    /// <summary>
-    /// The organisation.
-    /// </summary>
     public Organisation Organisation { get; set; } = new();
 
-    /// <summary>
-    /// The infrastructure.
-    /// </summary>
     public Infrastructure Infrastructure { get; set; } = new();
 
-    /// <summary>
-    /// The tool configurations.
-    /// </summary>
+    /// <summary>Keyed by tool name.</summary>
     public Dictionary<string, ToolConfiguration> ToolConfigurations { get; set; } = new();
 
-    /// <summary>
-    /// Validates the configuration.
-    /// </summary>
-    public bool IsValid
+    public IReadOnlyList<ConfigurationError> Validate() => ConfigurationValidator.Check(this);
+
+    [JsonIgnore]
+    public bool IsValid => Validate().Count == 0;
+}
+
+public sealed class ConfigurationError
+{
+    public ConfigurationError(string path, string message)
     {
-        get
-        {
-            if (Organisation == null)
-                return false;
-
-            if (!Organisation.IsValid)
-                return false;
-
-            if (string.IsNullOrWhiteSpace(Infrastructure.Scope))
-                return false;
-
-            foreach (var toolConfig in ToolConfigurations.Values)
-            {
-                if (!toolConfig.IsValid)
-                    return false;
-            }
-
-            return true;
-        }
+        Path = path;
+        Message = message;
     }
+
+    public string Path { get; }
+    public string Message { get; }
+    public override string ToString() => $"{Path}: {Message}";
 }

@@ -1,204 +1,76 @@
+using System.Text.Json.Serialization;
+
 namespace CyberAus.Trex;
 
-/// <summary>
-/// Represents a tool configuration.
-/// </summary>
-public class ToolConfiguration
+/// <summary>How the operator wants a tool used. Readiness is runtime state: see <see cref="ToolReadiness"/>.</summary>
+public sealed class ToolConfiguration
 {
-    /// <summary>
-    /// The tool name.
-    /// </summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>
-    /// The tool description.
-    /// </summary>
-    public string Description { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The tool version.
-    /// </summary>
-    public string? Version { get; set; }
-
-    /// <summary>
-    /// The tool status.
-    /// </summary>
-    public ToolStatus Status { get; set; } = ToolStatus.Unknown;
-
-    /// <summary>
-    /// Whether the tool is installed.
-    /// </summary>
-    public bool IsInstalled { get; set; } = false;
-
-    /// <summary>
-    /// Whether the tool is enabled.
-    /// </summary>
     public bool IsEnabled { get; set; } = true;
 
-    /// <summary>
-    /// Whether the tool is configured.
-    /// </summary>
-    public bool IsConfigured { get; set; } = false;
-
-    /// <summary>
-    /// The last checked at.
-    /// </summary>
-    public DateTimeOffset? LastCheckedAt { get; set; }
-
-    /// <summary>
-    /// The diagnostic message.
-    /// </summary>
-    public string? Message { get; set; }
-
-    /// <summary>
-    /// The documentation URL.
-    /// </summary>
-    public string? DocumentationUrl { get; set; }
-
-    /// <summary>
-    /// The tool settings.
-    /// </summary>
+    /// <summary>Ordinary, non-secret settings.</summary>
     public Dictionary<string, string> Settings { get; set; } = new();
 
-    /// <summary>
-    /// Validates the tool configuration.
-    /// </summary>
-    public bool IsValid
+    /// <summary>Where to find each secret, as <c>env:NAME</c> or <c>file:/path</c>. Never the secret itself.</summary>
+    public Dictionary<string, string> SecretReferences { get; set; } = new();
+
+    public IReadOnlyList<ConfigurationError> Validate()
     {
-        get
-        {
-            if (string.IsNullOrWhiteSpace(Name))
-                return false;
-
-            if (!IsEnabled)
-                return true;
-
-            if (!IsInstalled)
-                return false;
-
-            if (!IsConfigured)
-                return false;
-
-            return true;
-        }
+        var errors = new List<ConfigurationError>();
+        ConfigurationValidator.Tool(this, string.Empty, errors);
+        return errors;
     }
+
+    [JsonIgnore]
+    public bool IsValid => Validate().Count == 0;
 }
 
-/// <summary>
-/// Represents a tool execution.
-/// </summary>
-public class ToolExecution
+/// <summary>What a toolchain check found. Produced by 201.</summary>
+public sealed class ToolReadiness
 {
-    /// <summary>
-    /// The tool name.
-    /// </summary>
+    public string Name { get; set; } = string.Empty;
+    public ToolStatus Status { get; set; } = ToolStatus.Unknown;
+    public string? Version { get; set; }
+    public string? Message { get; set; }
+    public string? DocumentationUrl { get; set; }
+    public DateTimeOffset CheckedAt { get; set; }
+}
+
+/// <summary>One run of one tool and its evidence.</summary>
+public sealed class ToolExecution
+{
     public string ToolName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The execution status.
-    /// </summary>
     public ExecutionStatus Status { get; set; } = ExecutionStatus.NotStarted;
-
-    /// <summary>
-    /// The start time.
-    /// </summary>
-    public DateTimeOffset StartTime { get; set; } = DateTimeOffset.UtcNow;
-
-    /// <summary>
-    /// The end time.
-    /// </summary>
-    public DateTimeOffset? EndTime { get; set; }
-
-    /// <summary>
-    /// The elapsed time.
-    /// </summary>
-    public TimeSpan Elapsed => EndTime.HasValue ? EndTime.Value - StartTime : TimeSpan.Zero;
-
-    /// <summary>
-    /// The output.
-    /// </summary>
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? EndedAt { get; set; }
     public string Output { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The errors.
-    /// </summary>
     public List<string> Errors { get; set; } = new();
 
-    /// <summary>
-    /// The evidence.
-    /// </summary>
-    public string Evidence { get; set; } = string.Empty;
+    /// <summary>Identifier of the retained native output in the evidence store.</summary>
+    public string? EvidenceReference { get; set; }
 
-    /// <summary>
-    /// The execution outcome.
-    /// </summary>
-    public string Outcome { get; set; } = string.Empty;
-
-    /// <summary>
-    /// The progress percentage.
-    /// </summary>
+    /// <summary>Null when progress cannot be measured (RT06).</summary>
     public double? Progress { get; set; }
 
-    /// <summary>
-    /// The cancellation token.
-    /// </summary>
-    public CancellationToken CancellationToken { get; set; } = CancellationToken.None;
+    [JsonIgnore]
+    public TimeSpan? Elapsed => EndedAt - StartedAt;
 
-    /// <summary>
-    /// Validates the tool execution.
-    /// </summary>
-    public bool IsValid
-    {
-        get
-        {
-            if (string.IsNullOrWhiteSpace(ToolName))
-                return false;
+    public IReadOnlyList<ConfigurationError> Validate() => ConfigurationValidator.Check(this);
 
-            if (Status == ExecutionStatus.Failed && string.IsNullOrWhiteSpace(Output))
-                return false;
-
-            return true;
-        }
-    }
+    [JsonIgnore]
+    public bool IsValid => Validate().Count == 0;
 }
 
-/// <summary>
-/// Represents a tool chain.
-/// </summary>
-public class ToolChain
+/// <summary>The configured tools, their dependencies and the order to run them.</summary>
+public sealed class ToolChain
 {
-    /// <summary>
-    /// The tool configurations.
-    /// </summary>
     public Dictionary<string, ToolConfiguration> Tools { get; set; } = new();
-
-    /// <summary>
-    /// The dependencies.
-    /// </summary>
     public Dictionary<string, List<string>> Dependencies { get; set; } = new();
-
-    /// <summary>
-    /// The execution order.
-    /// </summary>
     public List<string> ExecutionOrder { get; set; } = new();
 
-    /// <summary>
-    /// Validates the tool chain.
-    /// </summary>
-    public bool IsValid
-    {
-        get
-        {
-            if (Tools.Count == 0)
-                return false;
+    public IReadOnlyList<ConfigurationError> Validate() => ConfigurationValidator.Check(this);
 
-            foreach (var tool in Tools.Values)
-            {
-                if (!tool.IsValid)
-                    return false;
-            }
-
-            return true;
-        }
-    }
+    [JsonIgnore]
+    public bool IsValid => Validate().Count == 0;
 }
