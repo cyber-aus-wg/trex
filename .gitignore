@@ -65,5 +65,6 @@ node_modules/
 
 # Local Trex state and private prompts
 trex.config.json
+.venv/
 *.private.md
 private/

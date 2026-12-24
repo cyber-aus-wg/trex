@@ -2,7 +2,7 @@
 # 200-R01 checks beyond the unit tests:
 #  1. regeneration is deterministic and matches the committed output;
 #  2. emitted documents pass an independent validator (Python jsonschema).
-# Needs: dotnet, node/npm, python3 with jsonschema >= 4.18.
+# Needs: tools/setup-dev-tools.sh to have run (or python3 with jsonschema >= 4.18).
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
@@ -18,7 +18,9 @@ mkdir "$work/emitted"
 TREX_HDF_EMIT="$work/emitted" dotnet test "$root/tests/Trex.Tests" \
   --filter 'FullyQualifiedName~ValidDocument_RoundTripsWithoutLoss' --nologo -v quiet
 
-python3 -I - "$root" "$work/emitted" <<'PY'
+python="$root/.venv/bin/python"
+[[ -x $python ]] || python=python3
+"$python" -I - "$root" "$work/emitted" <<'PY'
 import json, sys
 from jsonschema import Draft202012Validator as Validator
 

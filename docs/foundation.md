@@ -4,7 +4,7 @@ Trex cannot run tools or assessments yet. Those commands report that they are un
 
 ## Prerequisites
 
-Run `tools/setup-dev-tools.sh` to install them (`--check` only reports, `--with-docker` adds Docker).
+On Ubuntu or Debian, run `tools/setup-dev-tools.sh` to install them, plus Docker for 201.
 
 - .NET SDK 10
 - To regenerate or verify the HDF code only: Node.js with npm, and Python 3 with `jsonschema` 4.18 or later

@@ -56,5 +56,5 @@ The acceptance checklist was reviewed by the implementer; no independent review 
 ## Resume
 
 **Next**: 201-toolchain T001. **Prerequisites**: this feature, at `dc8da9a` or later.
-**Setup**: `tools/setup-dev-tools.sh --with-docker`.
+**Setup**: `tools/setup-dev-tools.sh`.
 **Files needed**: `specs/201-toolchain/`, `docs/foundation.md`, `src/CyberAus.Trex/Services.cs`.
