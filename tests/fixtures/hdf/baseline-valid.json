@@ -1,0 +1,31 @@
+{
+  "Type": "HdfBaseline",
+  "Id": "base-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Baseline",
+  "Description": "A test baseline",
+  "FrameworkReferences": ["CIS", "NIST"],
+  "Requirements": [
+    {
+      "Id": "req-001",
+      "Name": "Requirement 1",
+      "Description": "A test requirement",
+      "Severity": "Critical",
+      "CorrectiveGuidance": "Fix this issue",
+      "FrameworkReferences": ["CIS"],
+      "IsControl": true
+    },
+    {
+      "Id": "req-002",
+      "Name": "Requirement 2",
+      "Description": "Another test requirement",
+      "Severity": "High",
+      "CorrectiveGuidance": "Address this",
+      "FrameworkReferences": ["NIST"],
+      "IsControl": false
+    }
+  ]
+}

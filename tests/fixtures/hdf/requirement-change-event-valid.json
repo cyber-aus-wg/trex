@@ -1,0 +1,52 @@
+{
+  "Type": "HdfRequirementChangeEvent",
+  "Id": "change-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Change Event",
+  "Description": "Test change event",
+  "Changes": [
+    {
+      "Id": "ch-001",
+      "RequirementId": "req-001",
+      "RequirementName": "Requirement 1",
+      "ChangeType": "New",
+      "Description": "New requirement",
+      "Date": "2026-12-24T00:00:00Z"
+    },
+    {
+      "Id": "ch-002",
+      "RequirementId": "req-002",
+      "RequirementName": "Requirement 2",
+      "ChangeType": "Updated",
+      "Description": "Updated requirement",
+      "Date": "2026-12-24T00:00:00Z"
+    },
+    {
+      "Id": "ch-003",
+      "RequirementId": "req-003",
+      "RequirementName": "Requirement 3",
+      "ChangeType": "Fixed",
+      "Description": "Fixed requirement",
+      "Date": "2026-12-24T00:00:00Z"
+    },
+    {
+      "Id": "ch-004",
+      "RequirementId": "req-004",
+      "RequirementName": "Requirement 4",
+      "ChangeType": "Regressed",
+      "Description": "Regressed requirement",
+      "Date": "2026-12-24T00:00:00Z"
+    },
+    {
+      "Id": "ch-005",
+      "RequirementId": "req-005",
+      "RequirementName": "Requirement 5",
+      "ChangeType": "Absent",
+      "Description": "Absent requirement",
+      "Date": "2026-12-24T00:00:00Z"
+    }
+  ]
+}

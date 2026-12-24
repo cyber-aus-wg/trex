@@ -1,0 +1,12 @@
+{
+  "Type": "HdfSystem",
+  "Id": "sys-002",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "",
+  "Description": "A test system with empty name",
+  "Components": [],
+  "Relationships": []
+}

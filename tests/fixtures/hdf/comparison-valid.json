@@ -1,0 +1,39 @@
+{
+  "Type": "HdfComparison",
+  "Id": "comp-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Comparison",
+  "Description": "Test comparison",
+  "SourceId": "sys-001",
+  "TargetId": "sys-002",
+  "SystemComparisons": [
+    {
+      "Id": "sc-001",
+      "Type": "Component",
+      "SourceValue": "comp-001",
+      "TargetValue": "comp-002",
+      "Description": "Component changed"
+    }
+  ],
+  "BaselineComparisons": [
+    {
+      "Id": "bc-001",
+      "Type": "Requirement",
+      "SourceValue": "req-001",
+      "TargetValue": "req-002",
+      "Description": "Requirement changed"
+    }
+  ],
+  "ResultsComparisons": [
+    {
+      "Id": "rc-001",
+      "Type": "Result",
+      "SourceValue": "res-001",
+      "TargetValue": "res-002",
+      "Description": "Result changed"
+    }
+  ]
+}

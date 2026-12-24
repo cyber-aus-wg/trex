@@ -1,0 +1,51 @@
+{
+  "Type": "HdfAmendments",
+  "Id": "amend-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Amendments",
+  "Description": "Test amendments",
+  "Attestations": [
+    {
+      "Id": "att-001",
+      "Type": "Attestation",
+      "Description": "A test attestation",
+      "Date": "2026-12-24T00:00:00Z"
+    }
+  ],
+  "Waivers": [
+    {
+      "Id": "wv-001",
+      "Type": "Waiver",
+      "Description": "A test waiver",
+      "Date": "2026-12-24T00:00:00Z"
+    }
+  ],
+  "PlansOfAction": [
+    {
+      "Id": "poa-001",
+      "Title": "Test Plan of Action",
+      "Description": "A test plan of action",
+      "Milestones": [
+        {
+          "Id": "ms-001",
+          "Title": "Milestone 1",
+          "Description": "First milestone",
+          "Date": "2026-12-24T00:00:00Z",
+          "Status": "In Progress"
+        }
+      ]
+    }
+  ],
+  "Milestones": [
+    {
+      "Id": "ms-002",
+      "Title": "Milestone 2",
+      "Description": "Second milestone",
+      "Date": "2026-12-24T00:00:00Z",
+      "Status": "Completed"
+    }
+  ]
+}

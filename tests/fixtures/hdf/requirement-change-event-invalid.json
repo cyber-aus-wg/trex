@@ -1,0 +1,11 @@
+{
+  "Type": "HdfRequirementChangeEvent",
+  "Id": "change-002",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Change Event",
+  "Description": "Test change event",
+  "Changes": []
+}

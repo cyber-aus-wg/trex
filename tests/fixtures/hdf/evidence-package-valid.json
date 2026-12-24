@@ -1,0 +1,45 @@
+{
+  "Type": "HdfEvidencePackage",
+  "Id": "epkg-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Evidence Package",
+  "Description": "Test evidence package",
+  "SystemReferences": [
+    {
+      "Id": "sys-001",
+      "Type": "HdfSystem",
+      "Name": "Test System"
+    }
+  ],
+  "BaselineReferences": [
+    {
+      "Id": "base-001",
+      "Type": "HdfBaseline",
+      "Name": "Test Baseline"
+    }
+  ],
+  "PlanReferences": [
+    {
+      "Id": "plan-001",
+      "Type": "HdfPlan",
+      "Name": "Test Plan"
+    }
+  ],
+  "ResultsReferences": [
+    {
+      "Id": "results-001",
+      "Type": "HdfResults",
+      "Name": "Test Results"
+    }
+  ],
+  "AmendmentsReferences": [
+    {
+      "Id": "amend-001",
+      "Type": "HdfAmendments",
+      "Name": "Test Amendments"
+    }
+  ]
+}

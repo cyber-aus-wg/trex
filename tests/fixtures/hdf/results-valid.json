@@ -1,0 +1,37 @@
+{
+  "Type": "HdfResults",
+  "Id": "results-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Results",
+  "Description": "Test results",
+  "Target": "test-target",
+  "StartTime": "2026-12-24T00:00:00Z",
+  "EndTime": "2026-12-24T01:00:00Z",
+  "Results": [
+    {
+      "Id": "res-001",
+      "RequirementId": "req-001",
+      "RequirementName": "Requirement 1",
+      "Status": "Pass",
+      "Severity": "Critical",
+      "Evidence": "Test evidence",
+      "CorrectiveGuidance": "",
+      "FrameworkReferences": ["CIS"],
+      "AffectedComponents": ["comp-001"]
+    },
+    {
+      "Id": "res-002",
+      "RequirementId": "req-002",
+      "RequirementName": "Requirement 2",
+      "Status": "Fail",
+      "Severity": "High",
+      "Evidence": "Another test evidence",
+      "CorrectiveGuidance": "Fix this",
+      "FrameworkReferences": ["NIST"],
+      "AffectedComponents": ["comp-002"]
+    }
+  ]
+}

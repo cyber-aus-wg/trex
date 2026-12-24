@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Trex.Cli/Trex.Cli.csproj" />
+    <Project Path="src/CyberAus.Trex.Services/CyberAus.Trex.Services.csproj" />
+    <Project Path="src/CyberAus.Trex/CyberAus.Trex.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Trex.Cli.Tests/Trex.Cli.Tests.csproj" />
+    <Project Path="tests/Trex.Tests/Trex.Tests.csproj" />
+  </Folder>
+</Solution>

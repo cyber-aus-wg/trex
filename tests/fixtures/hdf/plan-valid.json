@@ -1,0 +1,29 @@
+{
+  "Type": "HdfPlan",
+  "Id": "plan-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Plan",
+  "Description": "A test plan",
+  "Baselines": [
+    {
+      "Id": "base-001",
+      "Name": "Test Baseline",
+      "IsFullyApplicable": true
+    }
+  ],
+  "Components": [
+    {
+      "Id": "comp-001",
+      "Name": "Web Server",
+      "Type": "server",
+      "Description": "A web server",
+      "Properties": {},
+      "Relationships": []
+    }
+  ],
+  "Scope": "Internal network",
+  "Exclusions": ["comp-002"]
+}

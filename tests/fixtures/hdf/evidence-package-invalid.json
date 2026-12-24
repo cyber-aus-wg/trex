@@ -1,0 +1,15 @@
+{
+  "Type": "HdfEvidencePackage",
+  "Id": "epkg-002",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Evidence Package",
+  "Description": "Test evidence package",
+  "SystemReferences": [],
+  "BaselineReferences": [],
+  "PlanReferences": [],
+  "ResultsReferences": [],
+  "AmendmentsReferences": []
+}

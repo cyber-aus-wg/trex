@@ -1,0 +1,14 @@
+{
+  "Type": "HdfAmendments",
+  "Id": "amend-002",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test Amendments",
+  "Description": "Test amendments",
+  "Attestations": [],
+  "Waivers": [],
+  "PlansOfAction": [],
+  "Milestones": []
+}

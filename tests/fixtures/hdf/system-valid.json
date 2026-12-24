@@ -1,0 +1,42 @@
+{
+  "Type": "HdfSystem",
+  "Id": "sys-001",
+  "Source": "Trex",
+  "Licence": "MIT",
+  "CreatedAt": "2026-12-24T00:00:00Z",
+  "ModifiedAt": "2026-12-24T00:00:00Z",
+  "Name": "Test System",
+  "Description": "A test system for validation",
+  "Components": [
+    {
+      "Id": "comp-001",
+      "Name": "Web Server",
+      "Type": "server",
+      "Description": "A web server",
+      "Properties": {
+        "OS": "Linux",
+        "Version": "1.0"
+      },
+      "Relationships": []
+    },
+    {
+      "Id": "comp-002",
+      "Name": "Database",
+      "Type": "database",
+      "Description": "A database server",
+      "Properties": {
+        "OS": "Linux",
+        "Version": "2.0"
+      },
+      "Relationships": []
+    }
+  ],
+  "Relationships": [
+    {
+      "SourceId": "comp-001",
+      "TargetId": "comp-002",
+      "Type": "depends_on",
+      "Description": "Web server depends on database"
+    }
+  ]
+}
