@@ -4,7 +4,7 @@ Updated 24 December 2026. 200-foundation is verified locally (see its handoff); 
 
 | Feature | Command | State | Owner | Next task | Prerequisite | Handoff in feature folder |
 | --- | --- | --- | --- | --- | --- | --- |
-| [200-foundation](specs/200-foundation/tasks.md) | `/speckit-implement 200-foundation` | Complete | Maryanne Lynch | None (verified 24 December 2026, uncommitted) | None | `handoff-200.md` |
+| [200-foundation](specs/200-foundation/tasks.md) | `/speckit-implement 200-foundation` | Complete | Maryanne Lynch | None (verified 24 December 2026, `dc8da9a`) | None | `handoff-200.md` |
 | [201-toolchain](specs/201-toolchain/tasks.md) | `/speckit-implement 201-toolchain` | Ready | Unassigned | T001 | 200 verified | `handoff-201.md` |
 | [202-assessment](specs/202-assessment/tasks.md) | `/speckit-implement 202-assessment` | Waiting | Unassigned | T001 | 201 accepted | `handoff-202.md` |
 | [203-reporting](specs/203-reporting/tasks.md) | `/speckit-implement 203-reporting` | Waiting | Unassigned | T001 | 201 accepted | `handoff-203.md` |

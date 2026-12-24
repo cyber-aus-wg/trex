@@ -3,7 +3,8 @@
 ## Scope and owner
 
 - **Feature**: 200-foundation · **Owner**: Maryanne Lynch · **Timestamp**: 2026-12-24
-- **Source revision**: `67d9d08` plus uncommitted working-tree changes · **Candidate**: that working tree
+- **Source revision**: started from `78cc8b4` · **Candidate**: `dc8da9a`, on `main` and `experimental` at origin
+- The repository now uses SHA-256 object IDs, matching origin. The initial commit was `67d9d08` in the earlier SHA-1 copy.
 
 ## Settled decisions
 
@@ -49,11 +50,11 @@ The acceptance checklist was reviewed by the implementer; no independent review 
 
 - Not run: Windows or macOS; an operating-system interrupt against the compiled CLI (cancellation is tested
   in process); interoperability with the HDF CLI, SAF or Heimdall (201).
-- Changes are not committed.
 - `.specify/feature.json` points Spec Kit scripts at `.specify/feature/200-foundation/`, an older copy of this
   folder. `specs/200-foundation/` is authoritative and is the one updated.
 
 ## Resume
 
-**Next**: 201-toolchain T001. **Prerequisites**: this feature, preferably committed.
+**Next**: 201-toolchain T001. **Prerequisites**: this feature, at `dc8da9a` or later.
+**Setup**: `tools/setup-dev-tools.sh --with-docker`.
 **Files needed**: `specs/201-toolchain/`, `docs/foundation.md`, `src/CyberAus.Trex/Services.cs`.
