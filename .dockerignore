@@ -1,0 +1,20 @@
+# Keep compiler tooling, sources, local state and secrets out of the build context.
+# Only the packaged self-test fixtures under tests/fixtures/tools are copied.
+.git
+.gitignore
+**/bin/
+**/obj/
+**/node_modules/
+tests/*
+!tests/fixtures/
+tests/fixtures/*
+!tests/fixtures/tools/
+!tests/fixtures/tools/**
+.venv/
+.env*
+.env.*
+*.env
+*.private.md
+private/
+trex.config.json
+*.log

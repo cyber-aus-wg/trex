@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using System.Text.Json;
 using CommandLine;
+using CyberAus.Trex.Assessment;
 using CyberAus.Trex.Services;
+using CyberAus.Trex.Toolchain;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -29,6 +31,9 @@ public sealed class CliOptions
     [Option("from")]
     public string? From { get; set; }
 
+    [Option("run")]
+    public string? RunId { get; set; }
+
     [Option("output", Default = "text")]
     public string Output { get; set; } = "text";
 
@@ -54,7 +59,10 @@ public static class CliApplication
           config validate [--from f]  Check a file, or the saved configuration
           config delete               Delete the saved configuration
           toolchain verify            Check the tools
+          toolchain self-test         Run the packaged toolchain acceptance check
           assess run --acknowledge-authorisation
+          assess status --run <id>    Show a run's current state
+          assess cancel --run <id>    Cancel a running assessment
           version | help
         Options:
           --config <path>    Store (default: $TREX_CONFIG, else ./trex.config.json)
@@ -66,7 +74,8 @@ public static class CliApplication
     private static readonly HashSet<(string, string?)> Commands = new()
     {
         ("config", "save"), ("config", "show"), ("config", "validate"), ("config", "delete"),
-        ("toolchain", "verify"), ("assess", "run"),
+        ("toolchain", "verify"), ("toolchain", "self-test"), ("assess", "run"),
+        ("assess", "status"), ("assess", "cancel"),
     };
 
     public static async Task<int> RunAsync(
@@ -144,6 +153,8 @@ public static class CliApplication
                 ?? "trex.config.json")
             .Validate(o => !string.IsNullOrWhiteSpace(o.ConfigPath), "The configuration path cannot be blank.");
         builder.Services.AddTrex(p => p.GetRequiredService<IOptions<TrexOptions>>().Value.ConfigPath);
+        builder.Services.AddToolchain();
+        builder.Services.AddAssessment();
         configure?.Invoke(builder.Services);
         return builder.Build();
     }
@@ -211,6 +222,30 @@ public static class CliApplication
                 case ("config", "delete"):
                     return Report(await configurations.DeleteAsync(_caller, cancellationToken), _ => Line("Configuration deleted."));
 
+                case ("toolchain", "self-test"):
+                    {
+                        var loaded = await configurations.LoadAsync(_caller, cancellationToken);
+                        // The self-test checks the image before an assessment is configured, so a
+                        // missing saved configuration means "all catalogue defaults".
+                        var configuration = loaded.Succeeded ? loaded.Value! : new Configuration
+                        {
+                            Organisation = new Organisation { Name = "Self-test", BusinessEmail = "self-test@example.org" },
+                            Infrastructure = new Infrastructure { Scope = "self-test" },
+                        };
+                        var report = await _services.GetRequiredService<ToolchainSelfTest>()
+                            .RunAsync(configuration, Environment.GetEnvironmentVariable("TREX_CANDIDATE") ?? "local", cancellationToken);
+                        Emit(report, () =>
+                        {
+                            foreach (var entry in report.Entries)
+                            {
+                                Line($"{entry.ToolName}: {(entry.EvidencePresent ? "evidenced" : "no evidence")} - {entry.Detail}");
+                            }
+
+                            Line(report.Passed ? "Self-test PASSED." : "Self-test FAILED.");
+                        });
+                        return report.Passed ? ExitCode.Success : ExitCode.Failure;
+                    }
+
                 case ("toolchain", "verify"):
                     {
                         var assessments = _services.GetRequiredService<AssessmentService>();
@@ -219,12 +254,57 @@ public static class CliApplication
                         {
                             foreach (var tool in tools)
                             {
-                                Line($"{tool.Name}: {tool.Status}");
+                                var detail = string.Join(" · ", new[]
+                                {
+                                    tool.Version is null ? null : $"version {tool.Version}",
+                                    tool.Message,
+                                    $"checked {tool.CheckedAt:yyyy-MM-dd HH:mm:ss}Z",
+                                }.Where(part => part is not null));
+                                Line($"{tool.Name}: {tool.Status} ({detail})");
                             }
                         }));
 
                         var broken = result.Value?.Any(t => t.Status is ToolStatus.MissingDependency or ToolStatus.Misconfigured or ToolStatus.Unknown);
                         return broken == true ? ExitCode.Failure : code;
+                    }
+
+                case ("assess", "status"):
+                    {
+                        if (_options.RunId is null)
+                        {
+                            _error.WriteLine("error: --run <id> is required.");
+                            return ExitCode.Usage;
+                        }
+
+                        var run = await _services.GetRequiredService<AssessmentCoordinator>().GetAsync(_options.RunId);
+                        if (run is null)
+                        {
+                            _error.WriteLine($"error: no assessment run {_options.RunId}.");
+                            return ExitCode.Failure;
+                        }
+
+                        Emit(run, () =>
+                        {
+                            Line($"Assessment {run.AssessmentId}: {run.Status}");
+                            foreach (var group in run.Groups)
+                            {
+                                Line($"  {group.Name}: {group.Status}");
+                            }
+                        });
+                        return ExitCode.Success;
+                    }
+
+                case ("assess", "cancel"):
+                    {
+                        if (_options.RunId is null)
+                        {
+                            _error.WriteLine("error: --run <id> is required.");
+                            return ExitCode.Usage;
+                        }
+
+                        await _services.GetRequiredService<AssessmentCoordinator>().CancelAsync(_options.RunId);
+                        Line($"Cancellation requested for {_options.RunId}.");
+                        return ExitCode.Success;
                     }
 
                 default:
@@ -237,8 +317,16 @@ public static class CliApplication
                             _error.WriteLine("hint: add --acknowledge-authorisation.");
                         }
 
-                        var code = Report(result, run => Emit(run, () => Line($"Assessment {run.Status}.")));
-                        return result.Value?.Status switch
+                        // The host owns the run; wait for its terminal state from the store.
+                        var final = result.Value;
+                        while (final is { Status: AssessmentStatus.InProgress })
+                        {
+                            await Task.Delay(200, cancellationToken);
+                            final = await _services.GetRequiredService<AssessmentCoordinator>().GetAsync(final.AssessmentId);
+                        }
+
+                        var code = Report(result, _ => Emit(final!, () => Line($"Assessment {final!.Status}.")));
+                        return final?.Status switch
                         {
                             null or AssessmentStatus.Completed => code,
                             AssessmentStatus.Cancelled => ExitCode.Cancelled,

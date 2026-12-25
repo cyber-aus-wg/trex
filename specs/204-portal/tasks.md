@@ -10,8 +10,8 @@ For shared checks T11 and T19, mark the local result separately. When only cross
 
 ## Phase 1 · Establish scope
 
-- [ ] T001 Check the prerequisite evidence and working tree. Claim the 204 row in `status.md`. Create or resume `specs/204-portal/handoff-204.md` using the root handoff format. Record the starting revision and any decisions needed by the first task.
-- [ ] T002 Map the planned source and test paths in `plan.md` to the checkout. Establish the feature test project or suite, consistent project names and one-way references. Run the baseline tests and record existing failures separately.
+- [X] T001 Check the prerequisite evidence and working tree. Claim the 204 row in `status.md`. Create or resume `specs/204-portal/handoff-204.md` using the root handoff format. Record the starting revision and any decisions needed by the first task.
+- [X] T002 Map the planned source and test paths in `plan.md` to the checkout. Establish the feature test project or suite, consistent project names and one-way references. Run the baseline tests and record existing failures separately.
 
 ## Phase 2 · US1 · Establish service and presentation boundaries (P1)
 

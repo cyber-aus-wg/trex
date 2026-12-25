@@ -1,0 +1,6 @@
+{
+  "account": "aws-account-210987654321",
+  "permissions": ["ec2:DescribeInstances", "s3:ListAllMyBuckets", "iam:ListUsers"],
+  "requiredPermissions": ["ec2:DescribeInstances", "s3:ListAllMyBuckets", "iam:ListUsers"],
+  "findings": [{ "id": "FINDING-1", "severity": "medium", "resource": "s3://trex-fixture-bucket" }]
+}

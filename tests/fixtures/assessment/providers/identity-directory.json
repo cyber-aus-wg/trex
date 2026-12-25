@@ -1,0 +1,6 @@
+{
+  "directory": "example.org",
+  "permissions": ["Microsoft.Graph/users.read.all", "Microsoft.Graph/auditLogs.read.all"],
+  "requiredPermissions": ["Microsoft.Graph/users.read.all", "Microsoft.Graph/auditLogs.read.all"],
+  "findings": []
+}

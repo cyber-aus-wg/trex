@@ -1,0 +1,6 @@
+{
+  "domain": "example.org",
+  "spf": "pass",
+  "dkim": "present",
+  "dmarc": "p=reject"
+}

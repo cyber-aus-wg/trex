@@ -1,0 +1,6 @@
+@page "/assessments"
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Assessments</MudText>
+<MudButton Color="Color.Primary" OnClick="@(() => Navigation.NavigateTo("/setup/organisation"))">New assessment</MudButton>
+<EmptyState IsEmpty="true" EmptyText="No assessments yet." />

@@ -1,0 +1,1 @@
+{ "component": "db.example.org:5432", "lastBackup": "2026-12-24T02:00:00Z", "encrypted": true, "retentionDays": 30 }

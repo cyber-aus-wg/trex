@@ -1,0 +1,36 @@
+@inherits LayoutComponentBase
+@namespace CyberAus.Trex.Web.Layout
+
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Edge="Edge.Start" OnClick="ToggleDrawer" />
+        <MudText Typo="Typo.h6">Trex</MudText>
+        <MudSpacer />
+        <MudText Typo="Typo.body2">CyberAus</MudText>
+    </MudAppBar>
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1">
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Overview</MudNavLink>
+            <MudNavLink Href="/inventory" Icon="@Icons.Material.Filled.Inventory2">Inventory</MudNavLink>
+            <MudNavLink Href="/assessments" Icon="@Icons.Material.Filled.Assessment">Assessments</MudNavLink>
+            <MudNavLink Href="/remediation" Icon="@Icons.Material.Filled.Build">Remediation</MudNavLink>
+            <MudNavLink Href="/settings" Icon="@Icons.Material.Filled.Settings">Settings</MudNavLink>
+            <MudNavLink Href="/setup/organisation" Icon="@Icons.Material.Filled.Help">Help &amp; setup</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="pa-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
+}

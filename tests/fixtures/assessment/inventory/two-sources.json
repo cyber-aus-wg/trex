@@ -1,0 +1,64 @@
+{
+ "sources": [
+  {
+   "name": "configuration",
+   "observations": [
+    {
+     "identityKey": "web.example.org:443",
+     "kind": "service",
+     "name": "Website",
+     "address": "203.0.113.10",
+     "port": 443,
+     "service": "https",
+     "confidence": "observed",
+     "approved": true
+    },
+    {
+     "identityKey": "staging.example.org:443",
+     "kind": "service",
+     "name": "Staging",
+     "address": "203.0.113.20",
+     "port": 443,
+     "service": "https",
+     "confidence": "observed",
+     "approved": true
+    }
+   ]
+  },
+  {
+   "name": "imported-nmap",
+   "observations": [
+    {
+     "identityKey": "web.example.org:443",
+     "kind": "service",
+     "name": "Website",
+     "address": "203.0.113.10",
+     "port": 443,
+     "service": "https",
+     "confidence": "observed",
+     "approved": true
+    },
+    {
+     "identityKey": "web.example.org:22",
+     "kind": "service",
+     "name": "Website",
+     "address": "203.0.113.10",
+     "port": 22,
+     "service": "ssh",
+     "confidence": "observed",
+     "approved": true
+    },
+    {
+     "identityKey": "db.example.org",
+     "kind": "service",
+     "name": "Database",
+     "address": "203.0.113.30",
+     "port": 5432,
+     "service": "postgres",
+     "confidence": "observed",
+     "approved": true
+    }
+   ]
+  }
+ ]
+}

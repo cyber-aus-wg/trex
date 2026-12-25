@@ -1,0 +1,59 @@
+{
+ "name": "Example Org",
+ "components": [
+  {
+   "componentId": "10000000-0000-4000-8000-000000000001",
+   "name": "device-1",
+   "type": "host",
+   "description": "Fixture device-1"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000002",
+   "name": "device-2",
+   "type": "host",
+   "description": "Fixture device-2"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000003",
+   "name": "device-3",
+   "type": "host",
+   "description": "Fixture device-3"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000004",
+   "name": "device-4",
+   "type": "host",
+   "description": "Fixture device-4"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000005",
+   "name": "device-5",
+   "type": "host",
+   "description": "Fixture device-5"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000006",
+   "name": "device-6",
+   "type": "host",
+   "description": "Fixture device-6"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000007",
+   "name": "device-7",
+   "type": "host",
+   "description": "Fixture device-7"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000008",
+   "name": "device-8",
+   "type": "host",
+   "description": "Fixture device-8"
+  },
+  {
+   "componentId": "10000000-0000-4000-8000-000000000009",
+   "name": "db.example.org",
+   "type": "database",
+   "description": "Fixture db.example.org"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+@namespace CyberAus.Trex.Web.Components
+
+<MudCard Outlined="true">
+    <MudCardContent>
+        <MudText Typo="Typo.h6">@Severity</MudText>
+        <MudText Typo="Typo.h4">@Count</MudText>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter, EditorRequired] public string Severity { get; set; } = string.Empty;
+    [Parameter] public int Count { get; set; }
+}

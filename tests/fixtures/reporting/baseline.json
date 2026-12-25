@@ -1,0 +1,115 @@
+{
+ "name": "fixture-baseline",
+ "requirements": [
+  {
+   "id": "REQ-UPDATE-1",
+   "impact": 0.8,
+   "severity": "high",
+   "tags": {
+    "componentTypes": [
+     "host"
+    ],
+    "action": "apply-os-updates",
+    "category": "patching"
+   },
+   "descriptions": [
+    {
+     "label": "default",
+     "data": "Operating system security updates must be applied within 14 days."
+    },
+    {
+     "label": "fix",
+     "data": "Fix REQ-UPDATE-1: apply the corrective action."
+    }
+   ]
+  },
+  {
+   "id": "REQ-UPDATE-2",
+   "impact": 0.5,
+   "severity": "medium",
+   "tags": {
+    "componentTypes": [
+     "host"
+    ],
+    "action": "apply-os-updates",
+    "category": "patching"
+   },
+   "descriptions": [
+    {
+     "label": "default",
+     "data": "Third-party packages must be kept current."
+    },
+    {
+     "label": "fix",
+     "data": "Fix REQ-UPDATE-2: apply the corrective action."
+    }
+   ]
+  },
+  {
+   "id": "REQ-SSH-1",
+   "impact": 0.9,
+   "severity": "high",
+   "tags": {
+    "componentTypes": [
+     "host"
+    ],
+    "action": "disable-password-ssh",
+    "category": "access"
+   },
+   "descriptions": [
+    {
+     "label": "default",
+     "data": "SSH must not allow password authentication."
+    },
+    {
+     "label": "fix",
+     "data": "Fix REQ-SSH-1: apply the corrective action."
+    }
+   ]
+  },
+  {
+   "id": "REQ-DB-ENC-1",
+   "impact": 1.0,
+   "severity": "critical",
+   "tags": {
+    "componentTypes": [
+     "database"
+    ],
+    "action": "encrypt-database",
+    "category": "data"
+   },
+   "descriptions": [
+    {
+     "label": "default",
+     "data": "Database storage must be encrypted at rest."
+    },
+    {
+     "label": "fix",
+     "data": "Fix REQ-DB-ENC-1: apply the corrective action."
+    }
+   ]
+  },
+  {
+   "id": "REQ-NET-1",
+   "impact": 0.2,
+   "severity": "low",
+   "tags": {
+    "componentTypes": [
+     "host"
+    ],
+    "action": "restrict-network",
+    "category": "network"
+   },
+   "descriptions": [
+    {
+     "label": "default",
+     "data": "Unused network ports must be closed."
+    },
+    {
+     "label": "fix",
+     "data": "Fix REQ-NET-1: apply the corrective action."
+    }
+   ]
+  }
+ ]
+}

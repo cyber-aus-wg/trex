@@ -1,0 +1,67 @@
+@page "/assessments/{Id}/progress"
+@inject TrexApiClient Api
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Assessment progress</MudText>
+<MudText Typo="Typo.body2">Run @Id</MudText>
+@if (_model is null)
+{
+    <EmptyState IsEmpty="true" EmptyText="Loading run..." />
+}
+else
+{
+    @if (_model.ShowPercentage)
+    {
+        <MudProgressLinear Value="@_model.Progress!.Value" />
+        <MudText>@_model.Progress!.Value.ToString("0")% complete</MudText>
+    }
+    <MudText>Elapsed: @(_model.Elapsed?.ToString(@"hh\:mm\:ss") ?? "—") · Status: @_model.Status</MudText>
+    @foreach (var group in _model.Groups)
+    {
+        <MudExpansionPanels>
+            <MudExpansionPanel Text="@($"{group.Name}: {group.Status}")">
+                @foreach (var tool in group.Tools)
+                {
+                    <MudText>@tool.ToolName: @tool.Status — @tool.Output</MudText>
+                }
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+    }
+    @if (_model.CanCancel)
+    {
+        <MudButton Color="Color.Error" OnClick="Cancel">Cancel assessment</MudButton>
+    }
+    @if (_model.HasResults)
+    {
+        <MudButton Color="Color.Primary" OnClick="ViewResults">View results</MudButton>
+    }
+}
+
+@code {
+    [Parameter] public required string Id { get; set; }
+    private AssessmentProgressViewModel? _model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _model = new AssessmentProgressViewModel();
+        await Poll();
+    }
+
+    private async Task Poll()
+    {
+        var run = await Api.GetRunAsync(Id);
+        if (run is not null)
+        {
+            _model?.Apply(run);
+            StateHasChanged();
+        }
+    }
+
+    private async Task Cancel()
+    {
+        await Api.CancelRunAsync(Id);
+        await Poll();
+    }
+
+    private void ViewResults() => Navigation.NavigateTo($"/assessments/{Id}");
+}

@@ -1,0 +1,6 @@
+{
+  "url": "https://www.example.org",
+  "statusCode": 200,
+  "headers": { "strict-transport-security": "max-age=31536000", "content-security-policy": "default-src 'self'" },
+  "bodyMarkers": ["<h1>Example Org</h1>"]
+}

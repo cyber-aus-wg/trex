@@ -1,0 +1,18 @@
+[
+  {
+    "RuleID": "generic-api-key",
+    "Description": "Generic API Key",
+    "StartLine": 12,
+    "EndLine": 12,
+    "StartColumn": 9,
+    "EndColumn": 41,
+    "Match": "api_key = \"AKIAIOSFODNN7EXAMPLE\"",
+    "Secret": "AKIAIOSFODNN7EXAMPLE",
+    "File": "config/settings.txt",
+    "Commit": "0123456789abcdef",
+    "Entropy": 4.2,
+    "Author": "Fixture Author",
+    "Email": "fixture@example.org",
+    "Date": "2026-12-25T09:00:00Z"
+  }
+]

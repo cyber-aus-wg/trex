@@ -1,0 +1,23 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "fixture-app",
+  "Results": [
+    {
+      "Target": "fixture-app (debian 12)",
+      "Class": "os-pkgs",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-12345",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.0.9",
+          "FixedVersion": "3.0.12",
+          "Severity": "HIGH",
+          "Title": "OpenSSL buffer over-read",
+          "Description": "Synthetic fixture vulnerability.",
+          "PrimaryURL": "https://avd.aquasecurity.com/nvd/cve-2024-12345"
+        }
+      ]
+    },
+    { "Target": "clean-target", "Class": "lang-pkgs", "Vulnerabilities": [] }
+  ]
+}

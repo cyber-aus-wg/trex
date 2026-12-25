@@ -1,0 +1,16 @@
+@page "/inventory/{Id}"
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Asset @_assetId</MudText>
+<MudTabs>
+    <MudTabPanel Text="Details"><MudText>Asset details for @_assetId.</MudText></MudTabPanel>
+    <MudTabPanel Text="Findings"><MudText>Findings for @_assetId.</MudText></MudTabPanel>
+    <MudTabPanel Text="Services"><MudText>Services on @_assetId.</MudText></MudTabPanel>
+    <MudTabPanel Text="Evidence"><MudText>Evidence for @_assetId.</MudText></MudTabPanel>
+</MudTabs>
+<MudButton OnClick="@(() => Navigation.NavigateTo("/inventory"))">Back to inventory</MudButton>
+
+@code {
+    [Parameter] public required string Id { get; set; }
+    private string _assetId => Id;
+}

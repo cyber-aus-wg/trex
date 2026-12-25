@@ -1,0 +1,11 @@
+{
+  "results": [
+    {
+      "namespace": "main",
+      "query": "data.main.deny",
+      "successes": [{ "msg": "container image is pinned" }],
+      "failures": [{ "msg": "container runs as root", "metadata": { "query": "deny" } }],
+      "warnings": []
+    }
+  ]
+}

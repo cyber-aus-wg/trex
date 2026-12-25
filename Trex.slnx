@@ -1,10 +1,21 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Trex.Cli/Trex.Cli.csproj" />
+    <Project Path="src/CyberAus.Trex.Api/CyberAus.Trex.Api.csproj" />
+    <Project Path="src/CyberAus.Trex.Assessment/CyberAus.Trex.Assessment.csproj" />
+    <Project Path="src/CyberAus.Trex.Reporting/CyberAus.Trex.Reporting.csproj" />
     <Project Path="src/CyberAus.Trex.Services/CyberAus.Trex.Services.csproj" />
+    <Project Path="src/CyberAus.Trex.Toolchain/CyberAus.Trex.Toolchain.csproj" />
+    <Project Path="src/CyberAus.Trex.Web/CyberAus.Trex.Web.csproj" />
     <Project Path="src/CyberAus.Trex/CyberAus.Trex.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/CyberAus.Trex.Api.Tests/CyberAus.Trex.Api.Tests.csproj" />
+    <Project Path="tests/CyberAus.Trex.Assessment.Tests/CyberAus.Trex.Assessment.Tests.csproj" />
+    <Project Path="tests/CyberAus.Trex.Browser.Tests/CyberAus.Trex.Browser.Tests.csproj" />
+    <Project Path="tests/CyberAus.Trex.Reporting.Tests/CyberAus.Trex.Reporting.Tests.csproj" />
+    <Project Path="tests/CyberAus.Trex.Toolchain.Tests/CyberAus.Trex.Toolchain.Tests.csproj" />
+    <Project Path="tests/CyberAus.Trex.Web.Tests/CyberAus.Trex.Web.Tests.csproj" />
     <Project Path="tests/Trex.Cli.Tests/Trex.Cli.Tests.csproj" />
     <Project Path="tests/Trex.Tests/Trex.Tests.csproj" />
   </Folder>

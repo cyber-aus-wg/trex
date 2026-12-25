@@ -1,0 +1,11 @@
+@page "/remediation/{Id}"
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Corrective action @_actionId</MudText>
+<MudText>Explanation, steps, affected assets and evidence for @_actionId.</MudText>
+<MudButton OnClick="@(() => Navigation.NavigateTo("/remediation"))">Back to remediation</MudButton>
+
+@code {
+    [Parameter] public required string Id { get; set; }
+    private string _actionId => Id;
+}

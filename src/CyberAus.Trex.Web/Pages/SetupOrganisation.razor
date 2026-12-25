@@ -1,0 +1,32 @@
+@page "/setup/organisation"
+@layout WizardLayout
+@inject WizardState State
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Your organisation</MudText>
+<MudTextField @bind-Value="State.Organisation.OrganisationName" Label="Organisation name" />
+<MudTextField @bind-Value="State.Organisation.BusinessEmail" Label="Business email" />
+@if (State.Organisation.SuggestedWebsite is not null && !State.Organisation.HasWebsite)
+{
+    <MudAlert Severity="Severity.Info">
+        Suggested website: @State.Organisation.SuggestedWebsite
+        <MudButton Size="Size.Small" OnClick="AcceptSuggestion">Use suggestion</MudButton>
+    </MudAlert>
+}
+<MudSwitch @bind-Value="State.Organisation.HasWebsite" Label="We have a website" />
+@if (State.Organisation.HasWebsite)
+{
+    <MudTextField @bind-Value="State.Organisation.Website" Label="Website (scheme optional)" />
+}
+<ul>
+    @foreach (var error in State.Organisation.ValidationErrors)
+    {
+        <li>@error.Field: @error.Message</li>
+    }
+</ul>
+<MudButton Disabled="@(!State.Organisation.CanContinue)" Color="Color.Primary" OnClick="Continue">Continue</MudButton>
+
+@code {
+    private void AcceptSuggestion() => State.Organisation.AcceptSuggestion();
+    private void Continue() => Navigation.NavigateTo("/setup/infrastructure");
+}

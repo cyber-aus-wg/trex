@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "name": "imported-nmap",
+      "observations": [
+        { "identityKey": "web.example.org:443", "kind": "service", "name": "Website", "address": "203.0.113.10", "port": 443, "service": "https", "confidence": "observed", "approved": true }
+      ]
+    },
+    {
+      "name": "manual",
+      "observations": [
+        { "identityKey": "web.example.org:443", "kind": "service", "name": "Website", "address": "203.0.113.99", "port": 443, "service": "https", "confidence": "observed", "approved": true }
+      ]
+    }
+  ]
+}

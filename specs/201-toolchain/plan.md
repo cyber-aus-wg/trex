@@ -55,12 +55,12 @@ After common contracts and fixture conventions are established, different contri
 
 ## Verification matrix
 
-| Design test | Evidence required |
-| --- | --- |
-| T04 | Start the actual Docker image. Check tool availability, dependencies, versions, enablement and configuration. Exercise the diagnostic paths for missing or misconfigured tools. |
-| T05 | Run every selected integration on a representative controlled input. Exercise import-only paths with representative files. Confirm native report collection, applicable HDF conversion, validation and attribution. |
-| T06 | Exercise invalid output, failed conversion, tool failure and cancellation. Verify that results already collected remain accessible and the failed part is visible. |
-| T07 | Run the full toolchain self-test from the packaged runtime. Verify the selected HDF and SAF conversions and comparisons, and test an actual exchange with the intended Heimdall consumer. Identify any incompatible path explicitly. |
+| Design test | Evidence required | Result (2026-12-25, candidate `trex:201` `sha256:c821194a…`) |
+| --- | --- | --- |
+| T04 | Start the actual Docker image. Check tool availability, dependencies, versions, enablement and configuration. Exercise the diagnostic paths for missing or misconfigured tools. | Pass. `scripts/test-packaged.sh` exit 0; live `toolchain verify` shows Ready/Misconfigured/Suggested/Optional per entry. Tests: `ReadinessTests` 11/11, `PackagedImageTests` 4/4. |
+| T05 | Run every selected integration on a representative controlled input. Exercise import-only paths with representative files. Confirm native report collection, applicable HDF conversion, validation and attribution. | Pass for all 11 selected entries in the packaged self-test (exit 0). Adapter tests 15/15 validate every generated document against HDF 3.9.0. |
+| T06 | Exercise invalid output, failed conversion, tool failure and cancellation. Verify that results already collected remain accessible and the failed part is visible. | Pass. `ToolRunnerTests` 8/8, `RunnerIntegrationTests` 3/3, `AdapterTests` failure cases. Gate rejection tests 5/5. |
+| T07 | Run the full toolchain self-test from the packaged runtime. Verify the selected HDF and SAF conversions and comparisons, and test an actual exchange with the intended Heimdall consumer. Identify any incompatible path explicitly. | Partial. Packaged self-test passes on one candidate; HDF CLI validates fixtures; SAF conversion demonstrated with a documented version bridge (see handoff). **Heimdall exchange not demonstrated**: the only Heimdall Lite release (2.2.7, 2020) predates HDF 3.9.0 and has no current distribution. T020 stays open on this item. |
 
 ## Decision boundary
 

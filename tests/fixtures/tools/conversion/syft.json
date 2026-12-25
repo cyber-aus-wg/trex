@@ -1,0 +1,7 @@
+{
+  "artifacts": [
+    { "id": "a1", "name": "nginx", "version": "1.27.0", "type": "deb", "locations": [{ "path": "/usr/sbin/nginx" }] },
+    { "id": "a2", "name": "curl", "version": "8.9.1", "type": "deb", "locations": [{ "path": "/usr/bin/curl" }] }
+  ],
+  "source": { "type": "file", "name": "fixture-image" }
+}

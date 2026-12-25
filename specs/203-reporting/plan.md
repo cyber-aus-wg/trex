@@ -59,11 +59,11 @@ Publish known input and expected projection pairs for all four report tabs, the 
 
 ## Verification matrix
 
-| Design test | Evidence required |
-| --- | --- |
-| T12 | Reconcile the inventory, severity counts, report, actions and individual evidence against the same fixture. For 21 related findings across eight devices, verify one grouped action, eight distinct devices and 21 accessible findings. |
-| T13 | Compare two runs with known changes. Verify that a previously failing requirement that now passes is distinguishable from one no longer assessed. |
-| T14 | Validate report content, selected run, applicable formats, evidence inclusion and HDF JSON. Confirm technical and human-readable outputs agree. |
+| Design test | Evidence required | Result (2026-12-25) |
+| --- | --- | --- |
+| T12 | Reconcile the inventory, severity counts, report, actions and individual evidence against the same fixture. For 21 related findings across eight devices, verify one grouped action, eight distinct devices and 21 accessible findings. | Pass. `RunDocumentTests` 5/5, `ActionsTests` 4/4: one `apply-os-updates` action, 21 findings, 8 distinct assets; summary and history agree. |
+| T13 | Compare two runs with known changes. Verify that a previously failing requirement that now passes is distinguishable from one no longer assessed. | Pass. `ComparisonTests` 6/6: fixed, regressed, new, absent and updated classified per (requirement, resource); generated HDF Comparison and change events validate. |
+| T14 | Validate report content, selected run, applicable formats, evidence inclusion and HDF JSON. Confirm technical and human-readable outputs agree. | Pass. `ExportTests` 8/8: HDF JSON validates, HTML/CSV/PDF contents inspected, unsupported evidence-in-PDF refused. Heimdall Lite 2.15.0 loaded the legacy export and displayed 22 failed checks, matching the source (screenshot in `evidence/`). |
 
 ## Decision boundary
 

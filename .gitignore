@@ -68,3 +68,9 @@ trex.config.json
 .venv/
 *.private.md
 private/
+
+# Local Trex evidence store (runtime state)
+trex-evidence/
+
+# Published Blazor client (built from src/CyberAus.Trex.Web)
+src/CyberAus.Trex.Api/wwwroot/

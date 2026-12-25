@@ -1,0 +1,16 @@
+@namespace CyberAus.Trex.Web.Components
+
+@if (IsEmpty)
+{
+    <MudAlert Severity="Severity.Info">@EmptyText</MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.body1">@Content</MudText>
+}
+
+@code {
+    [Parameter] public bool IsEmpty { get; set; }
+    [Parameter] public string EmptyText { get; set; } = "Nothing to show yet.";
+    [Parameter] public string Content { get; set; } = string.Empty;
+}

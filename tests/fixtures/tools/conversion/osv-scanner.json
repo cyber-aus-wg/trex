@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "source": { "path": "package-lock.json", "type": "lockfile" },
+      "packages": [
+        {
+          "package": { "name": "qs", "version": "6.15.2", "ecosystem": "npm", "purl": "pkg:npm/qs@6.15.2" },
+          "groups": [
+            { "ids": ["GHSA-4mjr-xmp4-gh2g"], "aliases": ["CVE-2026-82417", "GHSA-4mjr-xmp4-gh2g"], "max_severity": "6.3" }
+          ]
+        }
+      ]
+    }
+  ]
+}

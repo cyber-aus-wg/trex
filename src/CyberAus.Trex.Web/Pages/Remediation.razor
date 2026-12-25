@@ -1,0 +1,10 @@
+@page "/remediation"
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Remediation</MudText>
+<MudTextField @bind-Value="_search" Label="Search actions" />
+<EmptyState IsEmpty="true" EmptyText="No corrective actions yet. Run an assessment first." />
+
+@code {
+    private string _search = string.Empty;
+}

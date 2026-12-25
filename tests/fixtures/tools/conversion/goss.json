@@ -1,0 +1,7 @@
+{
+  "results": [
+    { "resourceId": "file /etc/hostname", "result": true, "summary": { "successful": true } },
+    { "resourceId": "port tcp:22", "result": false, "summary": { "successful": false, "message": "expected: listening, actual: not listening" } }
+  ],
+  "summary": { "failed": 1, "successful": 1 }
+}

@@ -17,6 +17,8 @@
   <ItemGroup>
     <ProjectReference Include="..\CyberAus.Trex\CyberAus.Trex.csproj" />
     <ProjectReference Include="..\CyberAus.Trex.Services\CyberAus.Trex.Services.csproj" />
+    <ProjectReference Include="..\CyberAus.Trex.Toolchain\CyberAus.Trex.Toolchain.csproj" />
+    <ProjectReference Include="..\CyberAus.Trex.Assessment\CyberAus.Trex.Assessment.csproj" />
   </ItemGroup>
 
 </Project>

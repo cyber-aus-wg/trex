@@ -1,0 +1,62 @@
+@page "/setup/review"
+@layout WizardLayout
+@inject WizardState State
+@inject TrexApiClient Api
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Review and start</MudText>
+<MudText>@State.Organisation.OrganisationName (@State.Organisation.BusinessEmail)</MudText>
+<MudText>Scope: @State.Scope</MudText>
+<MudText>Exclusions: @(string.Join(", ", State.Exclusions))</MudText>
+@foreach (var warning in new ReviewViewModel { State = State }.Warnings)
+{
+    <MudAlert Severity="Severity.Warning">@warning</MudAlert>
+}
+<MudSwitch @bind-Value="State.AuthorisationAcknowledged" Label="I am authorised to assess this scope" />
+<MudButton Disabled="@(!State.CanStart)" Color="Color.Primary" OnClick="Start">Start assessment</MudButton>
+<MudButton OnClick="@(() => Navigation.NavigateTo("/setup/infrastructure"))">Back</MudButton>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // Hydrate the draft from the saved configuration so a returning operator reviews
+        // their existing scope instead of an empty one.
+        if (State.Scope.Length == 0)
+        {
+            var saved = await Api.GetConfigurationAsync();
+            if (saved is not null)
+            {
+                State.Scope = saved.Infrastructure.Scope;
+                State.Exclusions = saved.Infrastructure.Exclusions;
+                if (State.Organisation.OrganisationName.Length == 0)
+                {
+                    State.Organisation.OrganisationName = saved.Organisation.Name;
+                    State.Organisation.BusinessEmail = saved.Organisation.BusinessEmail;
+                    State.Organisation.Website = saved.Organisation.Website;
+                    State.Organisation.HasWebsite = saved.Organisation.HasWebsite;
+                }
+            }
+        }
+    }
+
+    private async Task Start()
+    {
+        if (!State.TryBeginStart())
+        {
+            return;
+        }
+
+        try
+        {
+            var run = await Api.StartAssessmentAsync(true);
+            if (run is not null)
+            {
+                Navigation.NavigateTo($"/assessments/{run.AssessmentId}/progress");
+            }
+        }
+        finally
+        {
+            State.FinishStart();
+        }
+    }
+}

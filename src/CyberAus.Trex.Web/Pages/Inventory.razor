@@ -1,0 +1,10 @@
+@page "/inventory"
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Inventory</MudText>
+<MudTextField @bind-Value="_search" Label="Search assets" />
+<EmptyState IsEmpty="true" EmptyText="No inventory has been recorded yet. Run an assessment to build one." />
+
+@code {
+    private string _search = string.Empty;
+}

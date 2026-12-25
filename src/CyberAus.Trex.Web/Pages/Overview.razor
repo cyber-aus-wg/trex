@@ -1,0 +1,43 @@
+@page "/"
+@inject TrexApiClient Api
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Security overview</MudText>
+@if (_model is null)
+{
+    <EmptyState IsEmpty="true" EmptyText="No assessment has been run yet. Start one from the setup wizard." />
+}
+else
+{
+    @if (_model.HasActiveRun)
+    {
+        <MudAlert Severity="Severity.Info">An assessment is running. <MudLink Href="@($"/assessments/{_model.ActiveRun!.AssessmentId}/progress")">Follow progress</MudLink></MudAlert>
+    }
+    <MudGrid>
+        @foreach (var severity in new[] { "critical", "high", "medium", "low" })
+        {
+            <MudItem xs="6" sm="3">
+                <SeverityCard Severity="@severity" Count="@_model.SeverityCount(severity)" />
+            </MudItem>
+        }
+    </MudGrid>
+    <MudText Typo="Typo.subtitle1">Coverage: @_model.CoverageLabel</MudText>
+    <MudText Typo="Typo.subtitle1">Priority actions</MudText>
+    @foreach (var action in _model.PriorityActions)
+    {
+        <MudListItem T="string">@action</MudListItem>
+    }
+    <MudButton Color="Color.Primary" OnClick="Reassess">Reassess</MudButton>
+}
+
+@code {
+    private OverviewViewModel? _model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var run = await Api.GetRunAsync(string.Empty);
+        _model = run is null ? null : new OverviewViewModel { LatestRun = run };
+    }
+
+    private void Reassess() => Navigation.NavigateTo("/setup/review");
+}

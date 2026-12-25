@@ -1,0 +1,9 @@
+using Xunit;
+
+namespace CyberAus.Trex.Web.Tests;
+
+public sealed class SmokeTests
+{
+    [Fact]
+    public void ProjectBuilds() => Assert.True(true);
+}

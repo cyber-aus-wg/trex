@@ -1,0 +1,35 @@
+@page "/setup/infrastructure"
+@layout WizardLayout
+@inject WizardState State
+@inject NavigationManager Navigation
+
+<MudText Typo="Typo.h4">Your infrastructure</MudText>
+<MudText>@State.Organisation.OrganisationName: @State.Infrastructure.ReadyCount ready, @State.Infrastructure.SuggestedCount suggested, @State.Infrastructure.UnknownCount unknown.</MudText>
+<MudGrid>
+    @foreach (var service in State.Infrastructure.Services)
+    {
+        <MudItem xs="12" sm="6">
+            <MudCard Outlined="true">
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">@service.Name</MudText>
+                    <StatusChip Label="@service.State.ToString()" />
+                    <MudText Typo="Typo.body2">@service.Source</MudText>
+                </MudCardContent>
+                <MudCardActions>
+                    @if (service.State == ServiceCardState.Suggested)
+                    {
+                        <MudButton OnClick="@(() => service.Confirm())">Connect</MudButton>
+                    }
+                    @if (service.State == ServiceCardState.Optional)
+                    {
+                        <MudButton OnClick="@(() => service.Confirm())">Connect</MudButton>
+                        <MudButton OnClick="@(() => service.Defer())">Defer</MudButton>
+                    }
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+<MudButton OnClick="@(() => Navigation.NavigateTo("/setup/organisation"))">Back</MudButton>
+<MudButton OnClick="@(() => Navigation.NavigateTo("/setup/review"))">Continue</MudButton>
+<MudButton Variant="Variant.Text" OnClick="@(() => Navigation.NavigateTo("/setup/review"))">Skip for now</MudButton>

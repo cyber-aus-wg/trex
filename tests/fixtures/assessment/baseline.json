@@ -1,0 +1,11 @@
+{
+  "name": "fixture-baseline",
+  "requirements": [
+    { "id": "REQ-HOST-1", "impact": 0.5, "tags": { "componentTypes": ["host"] },
+      "descriptions": [{ "label": "default", "data": "Host must have SSH disabled or key-only." }] },
+    { "id": "REQ-DB-1", "impact": 0.8, "tags": { "componentTypes": ["database"] },
+      "descriptions": [{ "label": "default", "data": "Database must require encryption at rest." }] },
+    { "id": "REQ-ALL-1", "impact": 0.3, "tags": {},
+      "descriptions": [{ "label": "default", "data": "All components must be inventoried." }] }
+  ]
+}

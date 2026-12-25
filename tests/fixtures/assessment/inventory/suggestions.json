@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "name": "email-domain",
+      "observations": [
+        { "identityKey": "example.org", "kind": "domain", "name": "example.org", "confidence": "inferred", "approved": false }
+      ]
+    },
+    {
+      "name": "provider-discovery",
+      "observations": [
+        { "identityKey": "aws-account-123456789012", "kind": "account", "name": "AWS account 123456789012", "confidence": "observed", "approved": false },
+        { "identityKey": "aws-account-210987654321", "kind": "account", "name": "AWS account 210987654321", "confidence": "observed", "approved": true }
+      ]
+    }
+  ]
+}

@@ -53,12 +53,12 @@ After the system and plan contracts pass, isolate category fixtures and evaluato
 
 ## Verification matrix
 
-| Design test | Evidence required |
-| --- | --- |
-| T08 | Start with business details and no supplied inventory. Verify suggestions, reviewed inclusions, exclusions and the distinction between known and inferred information. Repeated observations must not inflate asset totals. |
-| T09 | Exercise the included assessment areas on controlled test inputs. Check that evidence belongs to the expected component, baseline and run. Check that unavailable provider or recovery information is shown as a coverage limitation. |
-| T10 | Use the same Goat instance for the direct and OpenWAF-protected test paths. Compare expected application behaviour and the evidence attributed to each path. |
-| T11 | Close and reopen the browser during execution. Confirm that the same assessment continues. Exercise cancellation, failure and partial completion and verify retained results. |
+| Design test | Evidence required | Result (2026-12-25) |
+| --- | --- | --- |
+| T08 | Start with business details and no supplied inventory. Verify suggestions, reviewed inclusions, exclusions and the distinction between known and inferred information. Repeated observations must not inflate asset totals. | Pass. `InventoryTests` 6/6, `PlanningTests` 3/3, `RevalidationTests` 2/2. Duplicate observations merge with provenance; exclusions apply to every source; unapproved observations stay suggestions. |
+| T09 | Exercise the included assessment areas on controlled test inputs. Check that evidence belongs to the expected component, baseline and run. Check that unavailable provider or recovery information is shown as a coverage limitation. | Pass. `EvaluatorTests` 11/11 against controlled fixtures; missing or limited evidence yields `Limitation`, never a pass. Evaluators use the real 201 adapters. |
+| T10 | Use the same Goat instance for the direct and OpenWAF-protected test paths. Compare expected application behaviour and the evidence attributed to each path. | Pass. `GoatTests` 6/6, including a real HTTP exchange against a local controlled Goat stand-in. Wrong instance or a missing path is `Inconclusive`; a blocked benign workflow is `Mismatch`. |
+| T11 | Close and reopen the browser during execution. Confirm that the same assessment continues. Exercise cancellation, failure and partial completion and verify retained results. | Partial (local half). `CoordinatorTests` 6/6 and `RunStoreTests` 4/4 prove host-owned runs, duplicate-submission guard, cancellation and partial retention, plus a real CLI host session. The browser half belongs to 204; the portal integration is pending at integrated release. |
 
 ## Decision boundary
 

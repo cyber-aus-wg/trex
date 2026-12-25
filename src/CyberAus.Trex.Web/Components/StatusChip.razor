@@ -1,0 +1,15 @@
+@namespace CyberAus.Trex.Web.Components
+
+<MudChip T="string" Color="@Colour" Size="Size.Small">@Label</MudChip>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    private Color Colour => Label.ToLowerInvariant() switch
+    {
+        "ready" or "passed" or "completed" => Color.Success,
+        "failed" or "critical" => Color.Error,
+        "suggested" or "partial" => Color.Warning,
+        _ => Color.Default,
+    };
+}

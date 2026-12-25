@@ -150,18 +150,47 @@ public sealed class CliDispatchTests : TemporaryDirectory
         code.ShouldBe(ExitCode.Cancelled);
     }
 
-    [Theory]
-    [InlineData("toolchain", "verify")]
-    [InlineData("assess", "run")]
-    public async Task WithoutAnImplementation_NothingPretendsToSucceed(string command, string action)
+    [Fact]
+    public async Task AssessRunRequiresAuthorisationAndThenRuns()
     {
         await SaveValid();
 
-        var code = await CliApplication.RunAsync(
-            [command, action, "--acknowledge-authorisation", "--config", Store], _output, _error);
+        var denied = await CliApplication.RunAsync(["assess", "run", "--config", Store], _output, _error);
+        denied.ShouldBe(ExitCode.Failure, "missing authorisation acknowledgement must not start a run");
 
-        code.ShouldBe(ExitCode.Unavailable);
-        _error.ToString().ShouldContain("not available");
+        var code = await CliApplication.RunAsync(
+            ["assess", "run", "--acknowledge-authorisation", "--config", Store], _output, _error);
+
+        // 202 registered a real coordinator; with no evidence wired it reports limitations,
+        // which is a failed run (exit 1), never "unavailable" (exit 3).
+        code.ShouldBe(ExitCode.Failure);
+        _output.ToString().ShouldContain("Assessment");
+        _error.ToString().ShouldNotContain("not available");
+    }
+
+    [Fact]
+    public async Task ToolchainSelfTestReportsPerEntryEvidenceWithoutSavedConfig()
+    {
+        var code = await Run("toolchain", "self-test");
+
+        // 0 on a fully equipped host, 1 where a bundled tool is absent; never a crash or usage error.
+        code.ShouldBeInRange(ExitCode.Success, ExitCode.Failure);
+        _output.ToString().ShouldContain("trivy:");
+        _output.ToString().ShouldContain("Self-test");
+    }
+
+    [Fact]
+    public async Task ToolchainVerifyRunsTheRealVerifier()
+    {
+        await SaveValid();
+
+        var code = await CliApplication.RunAsync(["toolchain", "verify", "--config", Store], _output, _error);
+
+        // 0 when every entry is ready or merely unavailable-by-choice, 1 when a bundled tool is
+        // missing or misconfigured on this machine; never 3: 201 registered an implementation.
+        code.ShouldBeInRange(ExitCode.Success, ExitCode.Failure);
+        _output.ToString().ShouldContain("trivy:");
+        _output.ToString().ShouldContain("checked ");
     }
 
     [Theory]

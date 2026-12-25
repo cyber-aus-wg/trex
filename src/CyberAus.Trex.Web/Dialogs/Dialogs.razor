@@ -1,0 +1,91 @@
+@namespace CyberAus.Trex.Web.Dialogs
+
+@* D01: Add a service. *@
+<MudDialog @bind-Visible="SelectionVisible" Title="Add a service">
+    <MudTextField @bind-Value="Selection.Search" Label="Search services" />
+    @foreach (var service in Selection.Filtered)
+    {
+        <MudListItem T="string" OnClick="() => OnSelect.InvokeAsync(service.Name)">@service.Name</MudListItem>
+    }
+</MudDialog>
+
+@* D02: Configure a service. *@
+<MudDialog @bind-Visible="ConfigurationVisible" Title="Configure a service">
+    <MudTextField @bind-Value="Configuration.Name" Label="Name" />
+    <MudTextField @bind-Value="Configuration.Account" Label="Account" />
+    <MudSwitch @bind-Value="Configuration.Included" Label="Include in assessments" />
+</MudDialog>
+
+@* D03: Connect an account. *@
+<MudDialog @bind-Visible="ConnectionVisible" Title="@($"Connect {Connection.Provider}")">
+    <MudText>This connection requires:</MudText>
+    <MudList T="string">
+        @foreach (var permission in Connection.RequiredPermissions)
+        {
+            <MudListItem>@permission</MudListItem>
+        }
+    </MudList>
+</MudDialog>
+
+@* D04: Assessment scope. *@
+<MudDialog @bind-Visible="ScopeVisible" Title="Assessment scope">
+    <MudText Typo="Typo.subtitle1">Selected resources</MudText>
+    <MudList T="string">
+        @foreach (var resource in Scope.SelectedResources)
+        {
+            <MudListItem>@resource</MudListItem>
+        }
+    </MudList>
+    <MudText Typo="Typo.subtitle1">Exclusions</MudText>
+    <MudList T="string">
+        @foreach (var exclusion in Scope.Exclusions)
+        {
+            <MudListItem>@exclusion</MudListItem>
+        }
+    </MudList>
+</MudDialog>
+
+@* D05: Evidence details. *@
+<MudDialog @bind-Visible="EvidenceVisible" Title="Evidence">
+    <MudText>@Evidence.RequirementId (@Evidence.Severity) — @Evidence.Status</MudText>
+    <MudText>Asset: @Evidence.ComponentName</MudText>
+    <MudText>Run: @Evidence.RunId</MudText>
+    <MudText>@Evidence.Description</MudText>
+</MudDialog>
+
+@* D06: Export. *@
+<MudDialog @bind-Visible="ExportVisible" Title="Export">
+    <MudSelect T="string" @bind-Value="Export.Format" Label="Format">
+        @foreach (var format in Export.SupportedFormats)
+        {
+            <MudSelectItem Value="@format">@format</MudSelectItem>
+        }
+    </MudSelect>
+    <MudSwitch @bind-Value="Export.IncludeEvidence" Disabled="!Export.EvidenceSupported" Label="Include evidence" />
+</MudDialog>
+
+@* D07: Confirmation. *@
+<MudDialog @bind-Visible="ConfirmationVisible" Title="@Confirmation.Title">
+    <MudText>@Confirmation.Effect</MudText>
+    <MudButton Color="Color.Primary" OnClick="() => Confirmation.Confirmed = true">Confirm</MudButton>
+    <MudButton OnClick="() => ConfirmationVisible = false">Return</MudButton>
+</MudDialog>
+
+@code {
+    [Parameter] public bool SelectionVisible { get; set; }
+    [Parameter] public bool ConfigurationVisible { get; set; }
+    [Parameter] public bool ConnectionVisible { get; set; }
+    [Parameter] public bool ScopeVisible { get; set; }
+    [Parameter] public bool EvidenceVisible { get; set; }
+    [Parameter] public bool ExportVisible { get; set; }
+    [Parameter] public bool ConfirmationVisible { get; set; }
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+
+    public ServiceSelectionViewModel Selection { get; } = new();
+    public ServiceConfigurationViewModel Configuration { get; } = new();
+    public ConnectionViewModel Connection { get; } = new();
+    public ScopeViewModel Scope { get; } = new();
+    public EvidenceViewModel Evidence { get; } = new();
+    public ExportViewModel Export { get; } = new();
+    public ConfirmationViewModel Confirmation { get; } = new();
+}
